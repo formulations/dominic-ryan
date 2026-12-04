@@ -606,6 +606,21 @@
   border-radius: 49% 49% 0 0 / var(--column-start) var(--column-start) 0 0;
 }
 </style>
+
+<style id="dr-story-ambient-depth-v22">
+/* Natural cast shadow around the native story stage.
+   No frame, media filters, layout changes or gesture interception. */
+.formulations-main .sk-ww-instagram-story-highlights .sk-story-stage-wrap {
+  filter: drop-shadow(1px 3px 4px rgba(71, 56, 43, .12))
+          drop-shadow(5px 11px 15px rgba(71, 56, 43, .14));
+}
+@media (max-width: 749px) {
+  .formulations-main .sk-ww-instagram-story-highlights .sk-story-stage-wrap {
+    filter: drop-shadow(1px 2px 3px rgba(71, 56, 43, .10))
+            drop-shadow(3px 7px 9px rgba(71, 56, 43, .12));
+  }
+}
+</style>
 </head>
 <body id="top">
   <div class="dr-scroll-progress" aria-hidden="true"></div>
