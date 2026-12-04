@@ -590,6 +590,22 @@
 .formulations-main .collection-heading h1,
 .formulations-main .collection-heading h1 a { color: #9d8873; }
 </style>
+
+<style id="dr-continuous-plaster-v21">
+/* One continuous recessed wall, including the native story viewer. */
+.formulations-main .frieze {
+  background: transparent;
+  border-top: 0;
+  border-bottom: 0;
+  box-shadow: none;
+}
+/* Keep the arch spring line aligned with the capitals as stories expand.
+   The horizontal radius remains responsive; only the vertical radius is fixed
+   to the existing responsive column-start dimension. */
+.formulations-main .arch {
+  border-radius: 49% 49% 0 0 / var(--column-start) var(--column-start) 0 0;
+}
+</style>
 </head>
 <body id="top">
   <div class="dr-scroll-progress" aria-hidden="true"></div>
