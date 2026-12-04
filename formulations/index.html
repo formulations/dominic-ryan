@@ -607,18 +607,17 @@
 }
 </style>
 
-<style id="dr-story-ambient-depth-v22">
-/* Natural cast shadow around the native story stage.
-   No frame, media filters, layout changes or gesture interception. */
-.formulations-main .sk-ww-instagram-story-highlights .sk-story-stage-wrap {
-  filter: drop-shadow(1px 3px 4px rgba(71, 56, 43, .12))
-          drop-shadow(5px 11px 15px rgba(71, 56, 43, .14));
+<style id="dr-story-ambient-depth-v25">
+/* Warm contact and ambient shadow on the actual story media, not its backdrop. */
+.formulations-main .sk-ww-instagram-story-highlights .sk-story-stage-wrap :is(video,img,iframe):not([aria-hidden="true"]) {
+  box-shadow: 1px 3px 5px rgba(71,56,43,.15), 4px 12px 24px rgba(71,56,43,.18);
 }
-@media (max-width: 749px) {
-  .formulations-main .sk-ww-instagram-story-highlights .sk-story-stage-wrap {
-    filter: drop-shadow(1px 2px 3px rgba(71, 56, 43, .10))
-            drop-shadow(3px 7px 9px rgba(71, 56, 43, .12));
-  }
+@media (max-width:760px) {
+ .formulations-main .sk-ww-instagram-story-highlights .sk-story-stage-wrap :is(video,img,iframe):not([aria-hidden="true"]) {
+   box-shadow: 1px 2px 4px rgba(71,56,43,.14), 3px 8px 15px rgba(71,56,43,.16);
+ }
+ .dr-picture-light.dr-native-lamp {pointer-events:none;z-index:2;}
+ .dr-native-lamp-anchor {position:relative;}
 }
 </style>
 </head>
@@ -943,23 +942,51 @@
  let frame=0, previous='', near=true;
  const mobile=matchMedia('(max-width:760px)');
  let activeUntil=0, touching=false;
+ const native = new Map();
+ function removeNative(el, entry){entry.lamp.remove();if(entry.added&&!Array.from(native.entries()).some(([key,v])=>key!==el&&v.anchor===entry.anchor))entry.anchor.classList.remove('dr-native-lamp-anchor');native.delete(el);}
+ function attachNative(el,r,base){
+   // Use the thumbnail's own moving subtree; never move or wrap widget nodes.
+   let anchor=el.parentElement;
+   while(anchor && anchor!==widget && anchor!==host){
+     const ar=anchor.getBoundingClientRect(), c=getComputedStyle(anchor);
+     if(ar.width>r.width*2.2 || ar.height>r.height*3) return false;
+     if(c.display!=='contents' && c.display!=='inline' && !/hidden|clip|auto|scroll/.test(c.overflowY+' '+c.overflowX) && ar.width>=r.width*.85){
+       const top=r.top-Math.max(13,Math.min(19,r.width*.15));
+       // Avoid attaching where the native scroll viewport clips the lamp.
+       for(let q=anchor.parentElement;q&&q!==host;q=q.parentElement){
+         const qc=getComputedStyle(q), qr=q.getBoundingClientRect();
+         if(/hidden|clip|auto|scroll/.test(qc.overflowY)&&top-5<qr.top+q.clientTop)return false;
+       }
+       let entry=native.get(el);
+       if(entry&&entry.anchor!==anchor){removeNative(el,entry);entry=null;}
+       if(!entry){const lamp=document.createElement('span');lamp.className='dr-picture-light dr-native-lamp';lamp.setAttribute('aria-hidden','true');const added=c.position==='static';if(added)anchor.classList.add('dr-native-lamp-anchor');anchor.append(lamp);entry={anchor,lamp,added};native.set(el,entry);}
+       const lamp=entry.lamp;
+       const values={left:(r.left+r.width/2-ar.left-anchor.clientLeft)+'px',top:(top-ar.top-anchor.clientTop)+'px','--lamp-width':Math.max(15,Math.min(45,r.width*.39))+'px','--lamp-glow':r.height*.72+'px','--lamp-opacity':'1'};
+       for(const [k,v] of Object.entries(values))if(lamp.style.getPropertyValue(k)!==v)lamp.style.setProperty(k,v);
+       return true;
+     }
+     anchor=anchor.parentElement;
+   }
+   return false;
+ }
  function wake(){activeUntil=performance.now()+1800;schedule();}
  function tick(){frame=0;draw();if(mobile.matches&&near&&!document.hidden&&(touching||performance.now()<activeUntil))schedule();}
  const visible=(el)=>{const r=el.getBoundingClientRect(),c=getComputedStyle(el);return r.width>0&&r.height>0&&c.display!=='none'&&c.visibility!=='hidden'&&Number(c.opacity)!==0;};
  function bounds(el,r){let left=Math.max(0,host.getBoundingClientRect().left),right=Math.min(innerWidth,host.getBoundingClientRect().right);for(let a=el.parentElement;a&&a!==host;a=a.parentElement){if(/hidden|clip|auto|scroll/.test(getComputedStyle(a).overflowX)){const b=a.getBoundingClientRect();left=Math.max(left,b.left+a.clientLeft);right=Math.min(right,b.left+a.clientLeft+a.clientWidth);}}return Math.max(0,Math.min(r.right,right)-Math.max(r.left,left))/r.width;}
  function rounded(el){for(let a=el,i=0;a&&a!==widget&&i<4;a=a.parentElement,i++){const r=a.getBoundingClientRect(),v=getComputedStyle(a).borderTopLeftRadius;if(r.width>20&&Math.abs(r.width-r.height)<r.width*.18&&(v.includes('%')?parseFloat(v)>=40:parseFloat(v)>=r.width*.38))return true;}return false;}
- function draw(){const base=host.getBoundingClientRect();let items=[];
+ function draw(){const base=host.getBoundingClientRect();let items=[], attached=new Set(), seen=[];
  if(near&&base.width&& ![...widget.querySelectorAll(viewerSelector)].some(el=>visible(el)&&el.getBoundingClientRect().height>80)){
  const candidates=[...widget.querySelectorAll('img,[style*="background-image"]')].filter(el=>!el.closest(viewerSelector)&&visible(el)).map(el=>({el,r:el.getBoundingClientRect()})).filter(({el,r})=>r.width>=35&&r.width<=240&&r.height>=35&&Math.abs(r.width-r.height)<r.width*.18&&rounded(el)&&r.top>=base.top-4&&r.top<base.top+180);
  candidates.sort((a,b)=>a.r.top-b.r.top||a.r.left-b.r.left);const first=candidates[0];
- if(first)for(const {el,r} of candidates){if(Math.abs(r.top-first.r.top)>Math.max(12,first.r.height*.2))continue;const fraction=bounds(el,r);if(fraction<.65)continue;const x=r.left+r.width/2-base.left,y=r.top-base.top-Math.max(13,Math.min(19,r.width*.15));if(items.some(v=>Math.abs(v.x-x)<r.width*.35))continue;items.push({x,y,w:Math.max(15,Math.min(45,r.width*.39)),h:r.height*.72,o:Math.min(1,(fraction-.65)/.3)});}
+ if(first)for(const {el,r} of candidates){if(Math.abs(r.top-first.r.top)>Math.max(12,first.r.height*.2))continue;const x=r.left+r.width/2-base.left,y=r.top-base.top-Math.max(13,Math.min(19,r.width*.15));if(seen.some(v=>Math.abs(v-x)<r.width*.35))continue;seen.push(x);if(mobile.matches&&attachNative(el,r,base)){attached.add(el);continue;}const fraction=bounds(el,r);if(fraction<.65)continue;items.push({x,y,w:Math.max(15,Math.min(45,r.width*.39)),h:r.height*.72,o:Math.min(1,(fraction-.65)/.3)});}
  }
+ for(const [el,entry] of native)if(!attached.has(el))removeNative(el,entry);
  const signature=JSON.stringify(items.map(v=>[mobile.matches?v.x:Math.round(v.x*2)/2,mobile.matches?v.y:Math.round(v.y*2)/2,Math.round(v.w),Math.round(v.h),Math.round(v.o*20)]));if(signature===previous)return;previous=signature;
  while(layer.children.length>items.length)layer.lastElementChild.remove();while(layer.children.length<items.length){const lamp=document.createElement('span');lamp.className='dr-picture-light';layer.append(lamp);}
  items.forEach((v,i)=>{const lamp=layer.children[i];lamp.style.left=v.x+'px';lamp.style.top=v.y+'px';lamp.style.setProperty('--lamp-width',v.w+'px');lamp.style.setProperty('--lamp-glow',v.h+'px');lamp.style.setProperty('--lamp-opacity',v.o);});
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(tick)}
- new MutationObserver(schedule).observe(widget,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class','src','hidden','aria-hidden']});
+ new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.('.dr-native-lamp') && !(r.type==='childList'&&[...r.addedNodes,...r.removedNodes].every(n=>n.nodeType===1&&n.classList.contains('dr-native-lamp')))))schedule();}).observe(widget,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class','src','hidden','aria-hidden']});
  if('ResizeObserver'in window){const ro=new ResizeObserver(schedule);ro.observe(host);ro.observe(widget);}
  if('IntersectionObserver'in window)new IntersectionObserver(entries=>{near=entries[0].isIntersecting;schedule()},{rootMargin:'200px'}).observe(host);
  widget.addEventListener('scroll',()=>{if(mobile.matches)wake();else schedule();},{capture:true,passive:true});
