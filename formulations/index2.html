@@ -491,6 +491,19 @@
  .formulations-main .rug{left:14%;right:14%}
 }
 </style>
+
+<style id="dr-private-gallery-v12">
+/* Full-bleed peripheral architecture; preserve V11's central dimensions. */
+@media (min-width:750px){
+ .formulations-main{width:100%;max-width:none}
+ .formulations-main .room{padding-left:max(13%,calc((100% - 1110px)/2));padding-right:max(13%,calc((100% - 1110px)/2))}
+ .formulations-main .room::after{content:"";position:absolute;inset:0 0 auto;height:clamp(44px,4.5vw,76px);z-index:4;pointer-events:none;background:linear-gradient(to bottom,var(--gallery-surround) 0%,var(--gallery-surround) 5%,transparent 100%)}
+ .formulations-main .floor{width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+ .formulations-main .bench{left:50%;right:auto;width:min(39.1vw,586.5px);transform:translateX(-50%)}
+ .formulations-main .rug{width:min(72vw,1080px);left:50%;right:auto;transform:translateX(-50%) rotateX(22deg)}
+ .formulations-main .gallery{padding-left:max(6%,calc((100% - 1320px)/2));padding-right:max(6%,calc((100% - 1320px)/2))}
+}
+</style>
 </head>
 <body id="top">
   <div class="dr-scroll-progress" aria-hidden="true"></div>
@@ -516,7 +529,7 @@
 
 <main class="formulations-main">
   <div class="instagram-collection">
-    <section class="room" aria-label="Private exhibition">
+    <section class="room" aria-label="Private gallery">
       <div class="corridor" aria-hidden="true"></div>
       <div class="arch">
         <div class="capital left" aria-hidden="true"></div>
@@ -530,7 +543,7 @@
     </h1>
     <div class="collection-heading-rule" aria-hidden="true"></div>
       
-    <p class="eyebrow">A PRIVATE EXHIBITION</p>
+    <p class="eyebrow">A PRIVATE GALLERY</p>
   </header>
         <div class="frieze">
           <div class="instagram-highlights">
