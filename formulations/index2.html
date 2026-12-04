@@ -411,7 +411,7 @@
 /* Blend only the perimeter, leaving the stone's warmer central tone and daylight. */
 .formulations-main .room{background-image:linear-gradient(90deg,var(--gallery-surround),transparent 6%,transparent 94%,var(--gallery-surround)),linear-gradient(180deg,var(--gallery-surround),transparent 10%),linear-gradient(116deg,#fffcf33d,transparent 64%),radial-gradient(ellipse at 49% 4%,#fff9ee88,transparent 65%),linear-gradient(90deg,#94816d45,transparent 20%,transparent 80%,#94816d45),var(--plaster)}
 .formulations-main .corridor{overflow:hidden;opacity:.82;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
-.formulations-main .arch{background-image:radial-gradient(ellipse at 14% 18%,#fffdf4a0,#fff9eb3b 34%,transparent 68%),linear-gradient(115deg,transparent 31%,#6f5f4d0e 72%,#6f5f4d1a),radial-gradient(ellipse at 52% 0%,#fff9eea0,transparent 54%),linear-gradient(90deg,#96836c24,transparent 16%,transparent 86%,#8c795f28),var(--plaster)}
+.formulations-main .arch{background-image:radial-gradient(ellipse at calc(14% + var(--dr-daylight-shift)) 18%,#fffdf4a0,#fff9eb3b 34%,transparent 68%),linear-gradient(calc(115deg - var(--dr-daylight-angle)),transparent 31%,#6f5f4d0e 72%,#6f5f4d1a),radial-gradient(ellipse at 52% 0%,#fff9eea0,transparent 54%),linear-gradient(90deg,#96836c24,transparent 16%,transparent 86%,#8c795f28),var(--plaster)}
 .formulations-main .frieze{margin:0;padding:16px 0 15px;min-width:0;overflow:visible;border-top:2px solid #d2c4b1;border-bottom:2px solid #c9bba8;background-image:linear-gradient(112deg,#fffcf159,transparent 58%,#74604a14),radial-gradient(ellipse at 50% 0,#fff8ea80,transparent 70%),var(--plaster);box-shadow:0 -1px 0 #f9f0e1,0 2px 1px #b9a995,inset 0 3px 9px #8d785c14}
 .formulations-main .instagram-highlights{display:block;width:100%;min-width:0;max-width:100%;overflow:visible;touch-action:auto}
 .formulations-main .sk-ww-instagram-story-highlights{width:100%;max-width:100%;min-width:0;touch-action:auto}
@@ -430,7 +430,7 @@
  padding:clamp(20px,3.5vw,48px) clamp(14px,5vw,76px) clamp(32px,4vw,64px);
  border-top:0;
  box-shadow:none;
- background-image:linear-gradient(90deg,var(--gallery-surround),transparent 11%,transparent 89%,var(--gallery-surround)),linear-gradient(180deg,#b1a18a24,transparent 120px),radial-gradient(ellipse at 14% 0,#fffdf388,transparent 65%),var(--plaster);
+ background-image:linear-gradient(90deg,var(--gallery-surround),transparent 11%,transparent 89%,var(--gallery-surround)),linear-gradient(180deg,#b1a18a24,transparent 120px),radial-gradient(ellipse at calc(14% + var(--dr-daylight-shift)) 0,#fffdf388,transparent 65%),var(--plaster);
 }
 .formulations-main .gallery:before,.formulations-main .gallery:after{
  width:clamp(24px,5%,76px);border:0;box-shadow:none;opacity:.55;
@@ -478,7 +478,7 @@
 .formulations-main .pillar-plinth.left{left:calc((var(--pillar-width) + var(--plinth-width)) / -2)}
 .formulations-main .pillar-plinth.right{right:calc((var(--pillar-width) + var(--plinth-width)) / -2)}
 .formulations-main .frieze{border-top:0;border-bottom:0;padding-top:clamp(24px,3vw,36px);box-shadow:inset 0 7px 17px -10px #8d785c50,inset 0 -5px 16px -11px #8d785c40}
-.formulations-main .bench{border-radius:clamp(12px,2vw,25px) clamp(12px,2vw,25px) 7px 7px;box-shadow:0 3px 0 #a58d6b,5px 14px 16px -8px #54432f50,inset 0 -4px 5px #99856833,inset 0 -7px 0 -5px #8f795b55;background-image:linear-gradient(180deg,transparent 79%,#9b87691c 80%,#fff9eb55 81%,transparent 83%),radial-gradient(ellipse at 16% 0%,#fffdf473,transparent 69%),radial-gradient(ellipse at 46% 0,#fff9eb99,transparent 65%),linear-gradient(180deg,transparent 55%,#9b876944),var(--linen)}
+.formulations-main .bench{border-radius:clamp(12px,2vw,25px) clamp(12px,2vw,25px) 7px 7px;box-shadow:0 3px 0 #a58d6b,5px 14px 16px -8px #54432f50,inset 0 -4px 5px #99856833,inset 0 -7px 0 -5px #8f795b55;background-image:linear-gradient(180deg,transparent 79%,#9b87691c 80%,#fff9eb55 81%,transparent 83%),radial-gradient(ellipse at calc(16% + var(--dr-daylight-shift)) 0%,#fffdf473,transparent 69%),radial-gradient(ellipse at 46% 0,#fff9eb99,transparent 65%),linear-gradient(180deg,transparent 55%,#9b876944),var(--linen)}
 .formulations-main .bench:before,.formulations-main .bench:after{width:clamp(4px,.65vw,9px);height:clamp(12px,3vw,27px);border-radius:0 0 1px 1px;box-shadow:2px 2px 3px #54432f35;transform:perspective(80px) rotateX(-8deg)}
 .formulations-main .bench:before{left:7%}.formulations-main .bench:after{right:7%}
 .formulations-main .rug{box-shadow:0 2px 5px #62513c22}
@@ -534,9 +534,19 @@
  .formulations-main .bench{left:28%;right:28%;top:13%;height:35%}
  .formulations-main .bench:before,.formulations-main .bench:after{height:clamp(10px,3vw,20px)}
  .formulations-main .rug{left:12%;right:12%;top:28%;bottom:8%}
- .formulations-main .gallery{padding:clamp(14px,4vw,25px) clamp(5px,1.6vw,12px) 32px;background-image:linear-gradient(90deg,var(--gallery-surround),transparent 8%,transparent 92%,var(--gallery-surround)),linear-gradient(180deg,#b1a18a24,transparent 90px),radial-gradient(ellipse at 14% 0,#fffdf388,transparent 65%),var(--plaster)}
+ .formulations-main .gallery{padding:clamp(14px,4vw,25px) clamp(5px,1.6vw,12px) 32px;background-image:linear-gradient(90deg,var(--gallery-surround),transparent 8%,transparent 92%,var(--gallery-surround)),linear-gradient(180deg,#b1a18a24,transparent 90px),radial-gradient(ellipse at calc(14% + var(--dr-daylight-shift)) 0,#fffdf388,transparent 65%),var(--plaster)}
  .formulations-main .gallery:before,.formulations-main .gallery:after{width:clamp(12px,4vw,28px);filter:blur(6px)}
  .formulations-main .dr-digest-frame{padding:8px 3px 12px}
+}
+</style>
+
+<style id="dr-natural-daylight-v14">
+@property --dr-daylight-shift { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
+@property --dr-daylight-angle { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+.formulations-main { --dr-daylight-shift: 0%; --dr-daylight-angle: 0deg; animation: dr-daylight-v14 90s ease-in-out infinite; }
+@keyframes dr-daylight-v14 {
+  0%, 100% { --dr-daylight-shift: 0%; --dr-daylight-angle: 0deg; }
+  50% { --dr-daylight-shift: 32%; --dr-daylight-angle: 22deg; }
 }
 </style>
 </head>
@@ -564,7 +574,7 @@
 
 <main class="formulations-main">
   <div class="instagram-collection">
-    <section class="room" aria-label="Private gallery">
+    <section class="room" aria-label="Private collection">
       <div class="corridor" aria-hidden="true"></div>
       <div class="arch">
         <div class="capital left" aria-hidden="true"></div>
