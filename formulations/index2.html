@@ -466,6 +466,31 @@
 .dr-picture-light::before{content:"";position:absolute;width:30%;height:3px;left:35%;top:-2px;border-radius:1px;background:linear-gradient(#c4af8d,#9a8465);z-index:-1}
 .dr-picture-light::after{content:"";position:absolute;left:-38%;right:-38%;top:3px;height:var(--lamp-glow);background:radial-gradient(ellipse at 50% 0%,#fff7df80, #fff7df24 43%,transparent 73%);pointer-events:none}
 </style>
+<style>
+
+/* V11 — architectural detail; no thumbnail frames or palette changes. */
+.formulations-main .arch{border-radius:49% 49% 0 0 / 24% 24% 0 0;--pillar-width:clamp(15px,4.5vw,55px);--plinth-width:clamp(22px,6vw,72px);--column-start:clamp(65px,12vw,120px)}
+.formulations-main .arch:before,.formulations-main .arch:after{top:var(--column-start);bottom:9px;box-shadow:2px 3px 7px #55443333,inset 0 0 0 1px #c1b29e}
+.formulations-main .arch:before{box-shadow:8px 5px 16px #55443324,2px 3px 7px #55443333,inset 0 0 0 1px #c1b29e}
+.formulations-main .arch:after{box-shadow:3px 5px 11px #55443329,inset 0 0 0 1px #c1b29e}
+.formulations-main .capital{top:calc(var(--column-start) - 8px);height:14px;background:linear-gradient(#f4ead9 0 12%,#d4c5b1 14% 24%,#e9dece 27% 48%,#a8927838 51% 60%,#e4d7c4 63% 80%,#c5b29a 83%);box-shadow:0 2px 3px #6f5b4338}
+.formulations-main .pillar-plinth{position:absolute;bottom:0;width:var(--plinth-width);height:13px;z-index:3;pointer-events:none;background:linear-gradient(#e9dfd0 0 16%,#c5b6a2 19% 28%,#f1e8d9 31% 68%,#d4c7b5 71% 87%,#b9a995 90%);box-shadow:1px 2px 3px #55443326}
+.formulations-main .pillar-plinth.left{left:calc((var(--pillar-width) + var(--plinth-width)) / -2)}
+.formulations-main .pillar-plinth.right{right:calc((var(--pillar-width) + var(--plinth-width)) / -2)}
+.formulations-main .frieze{border-top:0;border-bottom:0;padding-top:clamp(24px,3vw,36px);box-shadow:inset 0 7px 17px -10px #8d785c50,inset 0 -5px 16px -11px #8d785c40}
+.formulations-main .bench{border-radius:clamp(12px,2vw,25px) clamp(12px,2vw,25px) 7px 7px;box-shadow:0 3px 0 #a58d6b,5px 14px 16px -8px #54432f50,inset 0 -4px 5px #99856833,inset 0 -7px 0 -5px #8f795b55;background-image:linear-gradient(180deg,transparent 79%,#9b87691c 80%,#fff9eb55 81%,transparent 83%),radial-gradient(ellipse at 16% 0%,#fffdf473,transparent 69%),radial-gradient(ellipse at 46% 0,#fff9eb99,transparent 65%),linear-gradient(180deg,transparent 55%,#9b876944),var(--linen)}
+.formulations-main .bench:before,.formulations-main .bench:after{width:clamp(4px,.65vw,9px);height:clamp(12px,3vw,27px);border-radius:0 0 1px 1px;box-shadow:2px 2px 3px #54432f35;transform:perspective(80px) rotateX(-8deg)}
+.formulations-main .bench:before{left:7%}.formulations-main .bench:after{right:7%}
+.formulations-main .rug{box-shadow:0 2px 5px #62513c22}
+.formulations-main .dr-picture-light{height:4px;border-radius:2px;background:linear-gradient(180deg,#e1cba8 0%,#b8a07b 38%,#807058 90%);box-shadow:1px 2px 3px #69543b50,0 3px 8px #fff4d866}
+.formulations-main .dr-picture-light::before{width:22%;height:7px;left:39%;top:-5px;border-radius:2px 2px 0 0;background:linear-gradient(90deg,#9a8465,#d3bd99 45%,#a18a68);box-shadow:2px 1px 3px #69543b38}
+.formulations-main .dr-picture-light::after{left:-65%;right:-65%;top:4px;background:radial-gradient(ellipse at 50% 0%,#fff7df70,#fff7df25 40%,transparent 72%);filter:blur(2px)}
+@media(min-width:750px){
+ .formulations-main .collection-heading h1{font-size:clamp(22px,5.9vw,63px)}
+ .formulations-main .bench{left:30.45%;right:30.45%}
+ .formulations-main .rug{left:14%;right:14%}
+}
+</style>
 </head>
 <body id="top">
   <div class="dr-scroll-progress" aria-hidden="true"></div>
@@ -496,6 +521,7 @@
       <div class="arch">
         <div class="capital left" aria-hidden="true"></div>
         <div class="capital right" aria-hidden="true"></div>
+<div class="pillar-plinth left" aria-hidden="true"></div><div class="pillar-plinth right" aria-hidden="true"></div>
         <header class="collection-heading">
     <h1>
       <a href="https://www.instagram.com/formulations/"
@@ -792,7 +818,7 @@
  if(near&&base.width&& ![...widget.querySelectorAll(viewerSelector)].some(el=>visible(el)&&el.getBoundingClientRect().height>80)){
  const candidates=[...widget.querySelectorAll('img,[style*="background-image"]')].filter(el=>!el.closest(viewerSelector)&&visible(el)).map(el=>({el,r:el.getBoundingClientRect()})).filter(({el,r})=>r.width>=35&&r.width<=240&&r.height>=35&&Math.abs(r.width-r.height)<r.width*.18&&rounded(el)&&r.top>=base.top-4&&r.top<base.top+180);
  candidates.sort((a,b)=>a.r.top-b.r.top||a.r.left-b.r.left);const first=candidates[0];
- if(first)for(const {el,r} of candidates){if(Math.abs(r.top-first.r.top)>Math.max(12,first.r.height*.2))continue;const fraction=bounds(el,r);if(fraction<.65)continue;const x=r.left+r.width/2-base.left,y=r.top-base.top-9;if(items.some(v=>Math.abs(v.x-x)<r.width*.35))continue;items.push({x,y,w:Math.max(15,Math.min(45,r.width*.39)),h:r.height*.72,o:Math.min(1,(fraction-.65)/.3)});}
+ if(first)for(const {el,r} of candidates){if(Math.abs(r.top-first.r.top)>Math.max(12,first.r.height*.2))continue;const fraction=bounds(el,r);if(fraction<.65)continue;const x=r.left+r.width/2-base.left,y=r.top-base.top-Math.max(13,Math.min(19,r.width*.15));if(items.some(v=>Math.abs(v.x-x)<r.width*.35))continue;items.push({x,y,w:Math.max(15,Math.min(45,r.width*.39)),h:r.height*.72,o:Math.min(1,(fraction-.65)/.3)});}
  }
  const signature=JSON.stringify(items.map(v=>[Math.round(v.x*2)/2,Math.round(v.y*2)/2,Math.round(v.w),Math.round(v.h),Math.round(v.o*20)]));if(signature===previous)return;previous=signature;
  while(layer.children.length>items.length)layer.lastElementChild.remove();while(layer.children.length<items.length){const lamp=document.createElement('span');lamp.className='dr-picture-light';layer.append(lamp);}
