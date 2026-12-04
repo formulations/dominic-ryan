@@ -926,5 +926,85 @@
  let timer=setInterval(()=>{if(near&&!document.hidden)schedule()},100);window.addEventListener('pagehide',()=>clearInterval(timer));window.addEventListener('pageshow',()=>{clearInterval(timer);timer=setInterval(()=>{if(near&&!document.hidden)schedule()},100)});schedule();
 })();
 </script>
+<script id="dr-story-viewer-positioning">
+/* V18 — Position the native SociableKIT viewer once per open/close cycle. */
+(() => {
+  'use strict';
+  const host = document.querySelector('.instagram-highlights .sk-ww-instagram-story-highlights');
+  if (!host) return;
+  const selectors = ['.sk-story-stage-wrap', '.sk-story-frame', '.sk-story-stage-row', '.sk-story-viewer-layout', '.sk-highlight-story-shell'];
+  let opened = false, previousY = 0, candidateY = window.scrollY, intentAt = -Infinity;
+  let pending = 0, closeTimer = 0, alignTimer = 0, generation = 0;
+  function visible(el) {
+    const r = el.getBoundingClientRect();
+    if (r.width < 100 || r.height < 100) return false;
+    for (let a = el; a; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      if (a.hidden || a.getAttribute('aria-hidden') === 'true' || s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) === 0) return false;
+      if (a === host) break;
+    }
+    return true;
+  }
+  function viewer() {
+    for (const selector of selectors) {
+      const el = [...host.querySelectorAll(selector)].find(visible);
+      if (el) return el;
+    }
+    return null;
+  }
+  function capture() {
+    if (!opened && !viewer()) { candidateY = window.scrollY; intentAt = performance.now(); }
+  }
+  host.addEventListener('pointerdown', capture, {capture:true, passive:true});
+  host.addEventListener('click', capture, {capture:true, passive:true});
+  host.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') capture(); }, true);
+  function align(token) {
+    if (!opened || token !== generation) return;
+    const el = viewer();
+    if (!el) return;
+    // A viewport-fixed native overlay does not need document scrolling.
+    for (let a = el; a && a !== document.body; a = a.parentElement) {
+      if (getComputedStyle(a).position === 'fixed') return;
+    }
+    const r = el.getBoundingClientRect();
+    const vv = window.visualViewport;
+    const height = vv ? vv.height : window.innerHeight;
+    const offset = vv ? vv.offsetTop : 0;
+    const gap = 16;
+    const target = window.scrollY + r.top - offset - Math.max(gap, (height - r.height) / 2);
+    const max = Math.max(0, document.documentElement.scrollHeight - document.documentElement.clientHeight);
+    window.scrollTo({top: Math.max(0, Math.min(max, target)), behavior:'smooth'});
+  }
+  function inspect() {
+    pending = 0;
+    const el = viewer();
+    if (el) {
+      clearTimeout(closeTimer); closeTimer = 0;
+      if (!opened) {
+        opened = true;
+        previousY = performance.now() - intentAt < 5000 ? candidateY : window.scrollY;
+        const token = ++generation;
+        // Let the inline viewer finish expanding before measuring it.
+        alignTimer = setTimeout(() => align(token), 240);
+      }
+    } else if (opened && !closeTimer) {
+      // Native story switches may briefly remove and recreate the viewer.
+      closeTimer = setTimeout(() => {
+        closeTimer = 0;
+        if (viewer() || !opened) return;
+        opened = false; ++generation; clearTimeout(alignTimer);
+        const max = Math.max(0, document.documentElement.scrollHeight - document.documentElement.clientHeight);
+        window.scrollTo({top: Math.max(0, Math.min(max, previousY)), behavior:'smooth'});
+        intentAt = -Infinity;
+      }, 350);
+    }
+  }
+  function schedule() { if (!pending) pending = requestAnimationFrame(inspect); }
+  new MutationObserver(schedule).observe(host, {subtree:true, childList:true, attributes:true, attributeFilter:['class','style','hidden','aria-hidden','open']});
+  if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(host);
+  window.addEventListener('pageshow', schedule);
+  schedule();
+})();
+</script>
 </body>
 </html>
