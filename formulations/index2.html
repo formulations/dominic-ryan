@@ -540,13 +540,20 @@
 }
 </style>
 
-<style id="dr-natural-daylight-v14">
+<style id="dr-natural-daylight-v16">
 @property --dr-daylight-shift { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
 @property --dr-daylight-angle { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
-.formulations-main { --dr-daylight-shift: 0%; --dr-daylight-angle: 0deg; animation: dr-daylight-v14 36s linear infinite; }
-@keyframes dr-daylight-v14 {
-  0%, 100% { --dr-daylight-shift: 0%; --dr-daylight-angle: 0deg; }
-  50% { --dr-daylight-shift: 70%; --dr-daylight-angle: 40deg; }
+.formulations-main { --dr-daylight-shift: 0%; --dr-daylight-angle: 0deg; animation: dr-daylight-v16 18s linear infinite alternate; }
+@keyframes dr-daylight-v16 {
+  from { --dr-daylight-shift: 0%; --dr-daylight-angle: 0deg; }
+  to { --dr-daylight-shift: 76%; --dr-daylight-angle: 24deg; }
+}
+/* A broad, diagonal wash with a discernible penumbra, behind all content. */
+.formulations-main .arch {
+ background-image: linear-gradient(112deg, rgba(92,78,64,.19) 0%, rgba(92,78,64,.13) calc(var(--dr-daylight-shift) - 16%), transparent calc(var(--dr-daylight-shift) - 4%), rgba(255,253,244,.88) calc(var(--dr-daylight-shift) + 10%), rgba(255,253,244,.65) calc(var(--dr-daylight-shift) + 24%), transparent calc(var(--dr-daylight-shift) + 42%), rgba(92,78,64,.17) calc(var(--dr-daylight-shift) + 64%)), radial-gradient(ellipse at 52% 0%,#fff9ee70,transparent 54%),linear-gradient(90deg,#96836c24,transparent 16%,transparent 86%,#8c795f28),var(--plaster);
+}
+.formulations-main .frieze {
+ background-image: linear-gradient(112deg,rgba(92,78,64,.12),transparent calc(var(--dr-daylight-shift) - 4%),rgba(255,253,244,.64) calc(var(--dr-daylight-shift) + 15%),transparent calc(var(--dr-daylight-shift) + 41%),rgba(92,78,64,.12)),var(--plaster);
 }
 </style>
 </head>
