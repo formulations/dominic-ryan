@@ -458,6 +458,14 @@
 }
 @media(max-width:749px){.formulations-main .gallery{padding-left:3%;padding-right:3%}.formulations-main .dr-digest-frame{padding-left:4px;padding-right:4px}}
 </style>
+
+<style id="dr-picture-light-style">
+.formulations-main .instagram-highlights{position:relative}
+.dr-picture-lights{position:absolute;inset:0;pointer-events:none;z-index:10000;overflow:visible}
+.dr-picture-light{position:absolute;width:var(--lamp-width);height:3px;transform:translateX(-50%);border-radius:2px;background:linear-gradient(180deg,#e1cba8 0%,#b8a07b 38%,#807058 90%);box-shadow:0 1px 2px #69543b45,0 3px 9px 2px #fff4d87a;opacity:var(--lamp-opacity,1)}
+.dr-picture-light::before{content:"";position:absolute;width:30%;height:3px;left:35%;top:-2px;border-radius:1px;background:linear-gradient(#c4af8d,#9a8465);z-index:-1}
+.dr-picture-light::after{content:"";position:absolute;left:-38%;right:-38%;top:3px;height:var(--lamp-glow);background:radial-gradient(ellipse at 50% 0%,#fff7df80, #fff7df24 43%,transparent 73%);pointer-events:none}
+</style>
 </head>
 <body id="top">
   <div class="dr-scroll-progress" aria-hidden="true"></div>
@@ -765,6 +773,38 @@
  host.addEventListener('touchmove',e=>{if(!start||e.touches.length!==1)return;const t=e.touches[0],dx=Math.abs(t.clientX-start[0]),dy=Math.abs(t.clientY-start[1]);if(dx>8&&dx>dy*1.15)horizontal=true;if(horizontal)e.stopPropagation();},{passive:true});
  for(const type of ['touchend','touchcancel'])host.addEventListener(type,e=>{if(horizontal)e.stopPropagation();start=null;horizontal=false;},{passive:true});
  host.addEventListener('wheel',e=>{if(!e.ctrlKey&&Math.abs(e.deltaX)>Math.abs(e.deltaY))e.stopPropagation();},{passive:true});
+})();
+</script>
+
+<script id="dr-picture-light-controller">
+/* Decorative lights follow the live SociableKIT thumbnail geometry. No widget event interception. */
+(()=>{
+ const host=document.querySelector('.instagram-highlights');
+ const widget=host?.querySelector('.sk-ww-instagram-story-highlights');
+ if(!widget)return;
+ const layer=document.createElement('div');layer.className='dr-picture-lights';layer.setAttribute('aria-hidden','true');host.append(layer);
+ const viewerSelector='.sk-story-viewer-layout,.sk-story-frame,.sk-story-stage-row,.sk-story-stage-wrap,.dr-mini-highlights';
+ let frame=0, previous='', near=true;
+ const visible=(el)=>{const r=el.getBoundingClientRect(),c=getComputedStyle(el);return r.width>0&&r.height>0&&c.display!=='none'&&c.visibility!=='hidden'&&Number(c.opacity)!==0;};
+ function bounds(el,r){let left=Math.max(0,host.getBoundingClientRect().left),right=Math.min(innerWidth,host.getBoundingClientRect().right);for(let a=el.parentElement;a&&a!==host;a=a.parentElement){if(/hidden|clip|auto|scroll/.test(getComputedStyle(a).overflowX)){const b=a.getBoundingClientRect();left=Math.max(left,b.left+a.clientLeft);right=Math.min(right,b.left+a.clientLeft+a.clientWidth);}}return Math.max(0,Math.min(r.right,right)-Math.max(r.left,left))/r.width;}
+ function rounded(el){for(let a=el,i=0;a&&a!==widget&&i<4;a=a.parentElement,i++){const r=a.getBoundingClientRect(),v=getComputedStyle(a).borderTopLeftRadius;if(r.width>20&&Math.abs(r.width-r.height)<r.width*.18&&(v.includes('%')?parseFloat(v)>=40:parseFloat(v)>=r.width*.38))return true;}return false;}
+ function draw(){frame=0;const base=host.getBoundingClientRect();let items=[];
+ if(near&&base.width&& ![...widget.querySelectorAll(viewerSelector)].some(el=>visible(el)&&el.getBoundingClientRect().height>80)){
+ const candidates=[...widget.querySelectorAll('img,[style*="background-image"]')].filter(el=>!el.closest(viewerSelector)&&visible(el)).map(el=>({el,r:el.getBoundingClientRect()})).filter(({el,r})=>r.width>=35&&r.width<=240&&r.height>=35&&Math.abs(r.width-r.height)<r.width*.18&&rounded(el)&&r.top>=base.top-4&&r.top<base.top+180);
+ candidates.sort((a,b)=>a.r.top-b.r.top||a.r.left-b.r.left);const first=candidates[0];
+ if(first)for(const {el,r} of candidates){if(Math.abs(r.top-first.r.top)>Math.max(12,first.r.height*.2))continue;const fraction=bounds(el,r);if(fraction<.65)continue;const x=r.left+r.width/2-base.left,y=r.top-base.top-9;if(items.some(v=>Math.abs(v.x-x)<r.width*.35))continue;items.push({x,y,w:Math.max(15,Math.min(45,r.width*.39)),h:r.height*.72,o:Math.min(1,(fraction-.65)/.3)});}
+ }
+ const signature=JSON.stringify(items.map(v=>[Math.round(v.x*2)/2,Math.round(v.y*2)/2,Math.round(v.w),Math.round(v.h),Math.round(v.o*20)]));if(signature===previous)return;previous=signature;
+ while(layer.children.length>items.length)layer.lastElementChild.remove();while(layer.children.length<items.length){const lamp=document.createElement('span');lamp.className='dr-picture-light';layer.append(lamp);}
+ items.forEach((v,i)=>{const lamp=layer.children[i];lamp.style.left=v.x+'px';lamp.style.top=v.y+'px';lamp.style.setProperty('--lamp-width',v.w+'px');lamp.style.setProperty('--lamp-glow',v.h+'px');lamp.style.setProperty('--lamp-opacity',v.o);});
+ }
+ function schedule(){if(!frame)frame=requestAnimationFrame(draw)}
+ new MutationObserver(schedule).observe(widget,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class','src','hidden','aria-hidden']});
+ if('ResizeObserver'in window){const ro=new ResizeObserver(schedule);ro.observe(host);ro.observe(widget);}
+ if('IntersectionObserver'in window)new IntersectionObserver(entries=>{near=entries[0].isIntersecting;schedule()},{rootMargin:'200px'}).observe(host);
+ widget.addEventListener('scroll',schedule,{capture:true,passive:true});widget.addEventListener('load',schedule,true);window.addEventListener('resize',schedule,{passive:true});window.addEventListener('pageshow',schedule);
+ /* Also track carousels that move using CSS transforms instead of native scrolling. */
+ let timer=setInterval(()=>{if(near&&!document.hidden)schedule()},100);window.addEventListener('pagehide',()=>clearInterval(timer));window.addEventListener('pageshow',()=>{clearInterval(timer);timer=setInterval(()=>{if(near&&!document.hidden)schedule()},100)});schedule();
 })();
 </script>
 </body>
