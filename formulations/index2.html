@@ -423,6 +423,41 @@
 @media(min-width:750px){.formulations-main .room{padding-left:13%;padding-right:13%}.formulations-main .floor{margin-left:-17.568%;margin-right:-17.568%}.formulations-main .frieze{padding:15px 0 18px}}
 @media(max-width:749px){.formulations-main .room{padding-left:7%;padding-right:7%}.formulations-main .floor{margin-left:-8.14%;margin-right:-8.14%}}
 </style>
+<style id="dr-private-exhibition-v8">
+/* V8: extend the exhibition bay; soften architecture, never widget imagery. */
+.formulations-main .collection-heading .eyebrow{margin-top:18px}
+.formulations-main .gallery{
+ padding:clamp(20px,3.5vw,48px) clamp(14px,5vw,76px) clamp(32px,4vw,64px);
+ border-top:0;
+ box-shadow:none;
+ background-image:linear-gradient(90deg,var(--gallery-surround),transparent 11%,transparent 89%,var(--gallery-surround)),linear-gradient(180deg,#b1a18a24,transparent 120px),radial-gradient(ellipse at 14% 0,#fffdf388,transparent 65%),var(--plaster);
+}
+.formulations-main .gallery:before,.formulations-main .gallery:after{
+ width:clamp(24px,5%,76px);border:0;box-shadow:none;opacity:.55;
+ background:linear-gradient(90deg,#aa987e38, #f8eee060 32%,transparent);
+ filter:blur(8px);pointer-events:none;
+}
+.formulations-main .gallery:after{background:linear-gradient(270deg,#aa987e38,#f8eee060 32%,transparent)}
+.formulations-main .dr-digest-frame{
+ width:100%;max-width:none;margin:0 auto;position:relative;
+ padding:clamp(9px,1.5vw,22px) clamp(6px,1.6vw,24px) clamp(12px,2vw,28px);
+}
+.formulations-main .dr-digest-frame:before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(90deg,transparent,#fffcf133 8%,#fffcf133 92%,transparent),linear-gradient(180deg,#9e8a7029,transparent 38px);
+ box-shadow:inset 0 4px 16px #8d785c1c;
+ border-top:1px solid #d2c4b1;
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);
+ mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);
+ filter:blur(2px);
+}
+.formulations-main .dr-digest-frame .instagram-grid{position:relative;width:100%;margin:0;min-width:0}
+@media(min-width:750px){
+ .formulations-main .gallery{padding-left:6%;padding-right:6%}
+ .formulations-main .frieze{margin-left:-3%;margin-right:-3%;padding-left:0;padding-right:0}
+}
+@media(max-width:749px){.formulations-main .gallery{padding-left:3%;padding-right:3%}.formulations-main .dr-digest-frame{padding-left:4px;padding-right:4px}}
+</style>
 </head>
 <body id="top">
   <div class="dr-scroll-progress" aria-hidden="true"></div>
@@ -460,7 +495,7 @@
          rel="noopener noreferrer">FORMULATIONS</a>
     </h1>
     <div class="collection-heading-rule" aria-hidden="true"></div>
-      <p class="subtitle">THE COLLECTION</p>
+      
     <p class="eyebrow">A PRIVATE EXHIBITION</p>
   </header>
         <div class="frieze">
