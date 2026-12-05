@@ -948,7 +948,7 @@
 
 
 <script id="dr-story-viewer-positioning">
-/* Position the native SociableKIT viewer once per open/close cycle, using native scrolling only. */
+/* V18 — Position the native SociableKIT viewer once per open/close cycle. */
 (() => {
   'use strict';
   const host = document.querySelector('.instagram-highlights .sk-ww-instagram-story-highlights');
@@ -994,9 +994,7 @@
     const gap = 16;
     const target = window.scrollY + r.top - offset - Math.max(gap, (height - r.height) / 2);
     const max = Math.max(0, document.documentElement.scrollHeight - document.documentElement.clientHeight);
-    const destination = Math.max(0, Math.min(max, target));
-    if (Math.abs(destination - window.scrollY) < 3) return;
-    window.scrollTo({top: destination, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+    window.scrollTo({top: Math.max(0, Math.min(max, target)), behavior:'smooth'});
   }
   function inspect() {
     pending = 0;
@@ -1008,7 +1006,7 @@
         previousY = performance.now() - intentAt < 5000 ? candidateY : window.scrollY;
         const token = ++generation;
         // Let the inline viewer finish expanding before measuring it.
-        alignTimer = setTimeout(() => align(token), 80);
+        alignTimer = setTimeout(() => align(token), 240);
       }
     } else if (opened && !closeTimer) {
       // Native story switches may briefly remove and recreate the viewer.
@@ -1017,8 +1015,7 @@
         if (viewer() || !opened) return;
         opened = false; ++generation; clearTimeout(alignTimer);
         const max = Math.max(0, document.documentElement.scrollHeight - document.documentElement.clientHeight);
-        const destination = Math.max(0, Math.min(max, previousY));
-        if (Math.abs(destination - window.scrollY) >= 3) window.scrollTo({top: destination, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+        window.scrollTo({top: Math.max(0, Math.min(max, previousY)), behavior:'smooth'});
         intentAt = -Infinity;
       }, 350);
     }
