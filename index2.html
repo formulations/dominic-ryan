@@ -2345,7 +2345,7 @@ html.dr-envelope-pending .dr-memory-motion,body.dr-envelope-active .dr-memory-mo
 
   <!-- BACKGROUND DR -->
 
-  <div class="dr-memory-environment" aria-hidden="true"><div aria-hidden="true" class="dr-memory-space"><div class="dr-memory-floor"></div><div class="dr-memory-world"><div class="dr-memory-plane" style="--phase: -118.64407s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -94.91525s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -71.18644s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -47.45763s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -23.72881s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -0.00000s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div></div><div class="dr-memory-side l"></div><div class="dr-memory-side r"></div></div><div class="dr-memory-light"></div><div class="dr-memory-grain"></div></div>
+  <template id="dr-desktop-architecture"><div class="dr-memory-environment" aria-hidden="true"><div aria-hidden="true" class="dr-memory-space"><div class="dr-memory-floor"></div><div class="dr-memory-world"><div class="dr-memory-plane" style="--phase: -118.64407s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -94.91525s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -71.18644s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -47.45763s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -23.72881s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -0.00000s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div></div><div class="dr-memory-side l"></div><div class="dr-memory-side r"></div></div><div class="dr-memory-light"></div><div class="dr-memory-grain"></div></div></template>
 
 
   <div class="site-shell">
@@ -3368,12 +3368,30 @@ function handleFinalScroll() {
 
 .dr-memory-environment.dr-offscreen .dr-memory-plane,.dr-memory-environment.dr-offscreen .dr-memory-light{animation-play-state:paused!important;will-change:auto!important}
 @media(prefers-reduced-motion:reduce){.dr-memory-plane,.dr-memory-light{animation-play-state:paused!important;will-change:auto!important}}
+
+/* Desktop-only architecture: retain the slim plaster returns and original passage trajectory. */
+@media(min-width:761px){
+ .dr-memory-portal{border-color:#b9a99491;box-shadow:0 0 0 9px #f7f2ea92,0 0 0 10px #b9a99448;}
+ .dr-memory-light{background:linear-gradient(118deg,#fffdf400 13%,#fffdf40c 17%,#fffdf434 21%,#fffdf474 25%,#fffdf494 30%,#fffdf45e 40%,#fffdf41c 49%,#fffdf400 59%);}
+}
+@media(min-width:1200px) and (min-aspect-ratio:8/5){
+ .dr-memory-plane{width:min(75vw,145vh);}
+ @supports(height:100lvh){.dr-memory-plane{width:min(75vw,145lvh);}}
+ .dr-memory-portal{border-top-left-radius:48% 30%;border-top-right-radius:48% 30%;}
+}
+@media(max-width:760px){
+ .dr-memory-environment{display:none!important;}
+ .dr-memory-environment *{animation:none!important;will-change:auto!important;}
+}
 </style>
 <script>
 (()=>{
 'use strict';
-const env=document.querySelector('.dr-memory-environment');
-if(!env)return;
+const desktop=matchMedia('(min-width:761px)');
+const template=document.getElementById('dr-desktop-architecture');
+if(!desktop.matches||!template)return;
+const env=template.content.firstElementChild.cloneNode(true);
+template.after(env);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const planes=Array.from(env.querySelectorAll('.dr-memory-plane'));
 const light=env.querySelector('.dr-memory-light');
@@ -3393,7 +3411,7 @@ function finish(staticMode=false){
  
 }
 function sample(t){
- if(settled||document.hidden||offscreen||reduced.matches){stopMonitor();return;}
+ if(settled||!desktop.matches||document.hidden||offscreen||reduced.matches){stopMonitor();return;}
  if(!monitorStart)monitorStart=t;
  if(last){const delta=t-last;frames++;if(delta>42)slow++;}
  last=t;
@@ -3406,7 +3424,7 @@ function sample(t){
  raf=requestAnimationFrame(sample);
 }
 function sync(){
- const inactive=document.hidden||offscreen||reduced.matches;
+ const inactive=!desktop.matches||document.hidden||offscreen||reduced.matches;
  env.classList.toggle('dr-paused',inactive);
  env.classList.toggle('dr-offscreen',offscreen);
  if(timer){clearTimeout(timer);timer=0;remaining=Math.max(0,remaining-(performance.now()-started));}
@@ -3422,6 +3440,7 @@ window.addEventListener('orientationchange',fade,{passive:true});
 const section=document.querySelector('.letter-wrap');
 if(section&&window.IntersectionObserver){new IntersectionObserver(entries=>{const next=!entries[0].isIntersecting;if(next!==offscreen){offscreen=next;sync();}},{rootMargin:'200px 0px'}).observe(section);}
 document.addEventListener('visibilitychange',sync);
+if(desktop.addEventListener)desktop.addEventListener('change',sync);else if(desktop.addListener)desktop.addListener(sync);
 if(reduced.addEventListener)reduced.addEventListener('change',sync);else if(reduced.addListener)reduced.addListener(sync);
 fade();sync();
 })();
