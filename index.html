@@ -38,6 +38,60 @@
 
   <meta charset="UTF-8">
 
+  <!-- Experimental external-browser handoff; one attempt, no site UI. -->
+  <script id="dr-browser-handoff-v2">
+  (() => {
+    "use strict";
+    const ua = navigator.userAgent || "";
+    const android = /Android/i.test(ua);
+    const ios = /iPhone|iPad|iPod/i.test(ua) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const instagram = /Instagram/i.test(ua);
+    const threads = /Barcelona|Threads/i.test(ua);
+    const embedded = /Instagram|FBAN|FBAV|FB_IAB|FB4A|Messenger|TikTok|BytedanceWebview|musical_ly|LinkedInApp|Snapchat|Line\/|MicroMessenger|Twitter|Reddit|Pinterest|Telegram|Barcelona|Threads|; wv\)/i.test(ua);
+    const url = new URL(location.href);
+    if (url.protocol !== "https:" || !/^(www\.)?dominic-ryan\.com$/i.test(url.hostname)) return;
+    const flag = "__dr_browser_attempt";
+    const key = "dr-browser-handoff-v2";
+    if (url.searchParams.has(flag)) {
+      try {
+        sessionStorage.setItem(key, "1");
+        url.searchParams.delete(flag);
+        history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+      } catch (_) { /* Keep the flag if storage is unavailable. */ }
+      return;
+    }
+    if (!embedded || (!android && !(ios && (instagram || threads)))) return;
+    if (window.top !== window.self || document.visibilityState === "hidden") return;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+    } catch (_) { return; }
+    url.searchParams.set(flag, "1");
+    let target;
+    if (android) {
+      // No package restriction: allow Android to resolve a browser.
+      target = "intent://" + url.host + url.pathname + url.search + url.hash.replace(/#Intent;/g, "%23Intent%3B") +
+        "#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url=" +
+        encodeURIComponent(url.href) + ";end";
+    } else {
+      target = (instagram ? "instagram" : "barcelona") +
+        "://extbrowser/?url=" + encodeURIComponent(url.href);
+    }
+    try {
+      if (ios && !android) {
+        // Test declarative navigation rather than location.assign on iOS.
+        const refresh = document.createElement("meta");
+        refresh.httpEquiv = "refresh";
+        refresh.content = "0;url=" + target;
+        document.head.appendChild(refresh);
+      } else {
+        location.assign(target);
+      }
+    } catch (_) { /* Leave the page usable. */ }
+  })();
+  </script>
+
   <!-- Homepage arrival and one-time mobile envelope controls. -->
   <script>
     (() => {
