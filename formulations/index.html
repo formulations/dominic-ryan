@@ -948,7 +948,7 @@
 
 
 <script id="dr-story-viewer-positioning">
-/* V18 — Position the native SociableKIT viewer once per open/close cycle. */
+/* Position the native SociableKIT viewer once per open/close cycle, using native scrolling only. */
 (() => {
   'use strict';
   const host = document.querySelector('.instagram-highlights .sk-ww-instagram-story-highlights');
@@ -979,40 +979,6 @@
   host.addEventListener('pointerdown', capture, {capture:true, passive:true});
   host.addEventListener('click', capture, {capture:true, passive:true});
   host.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') capture(); }, true);
-  // A brief, deliberately eased document scroll, independent of the highlight strip.
-  let glideFrame = 0;
-  function cancelGlide() {
-    if (glideFrame) cancelAnimationFrame(glideFrame);
-    glideFrame = 0;
-  }
-  function glideTo(target, token) {
-    cancelGlide();
-    const start = window.scrollY;
-    const distance = target - start;
-    if (Math.abs(distance) < 2) return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      window.scrollTo({top:target, behavior:'instant'});
-      return;
-    }
-    const duration = Math.min(480, Math.max(320, 280 + Math.abs(distance) * 0.25));
-    const begin = performance.now();
-    function step(now) {
-      glideFrame = 0;
-      if (!opened || token !== generation) return;
-      const t = Math.min(1, Math.max(0, (now - begin) / duration));
-      const eased = t * t * (3 - 2 * t);
-      window.scrollTo({top:start + distance * eased, behavior:'instant'});
-      if (t < 1) glideFrame = requestAnimationFrame(step);
-    }
-    glideFrame = requestAnimationFrame(step);
-  }
-  // Never fight the visitor's own scrolling or navigation.
-  for (const type of ['wheel', 'touchstart', 'pointerdown', 'pagehide']) {
-    window.addEventListener(type, cancelGlide, {passive:true, capture:true});
-  }
-  window.addEventListener('keydown', e => {
-    if (['ArrowUp','ArrowDown','PageUp','PageDown','Home','End','Escape',' '].includes(e.key)) cancelGlide();
-  }, true);
   function align(token) {
     if (!opened || token !== generation) return;
     const el = viewer();
@@ -1028,7 +994,9 @@
     const gap = 16;
     const target = window.scrollY + r.top - offset - Math.max(gap, (height - r.height) / 2);
     const max = Math.max(0, document.documentElement.scrollHeight - document.documentElement.clientHeight);
-    glideTo(Math.max(0, Math.min(max, target)), token);
+    const destination = Math.max(0, Math.min(max, target));
+    if (Math.abs(destination - window.scrollY) < 3) return;
+    window.scrollTo({top: destination, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
   }
   function inspect() {
     pending = 0;
@@ -1040,16 +1008,17 @@
         previousY = performance.now() - intentAt < 5000 ? candidateY : window.scrollY;
         const token = ++generation;
         // Let the inline viewer finish expanding before measuring it.
-        alignTimer = setTimeout(() => align(token), 240);
+        alignTimer = setTimeout(() => align(token), 80);
       }
     } else if (opened && !closeTimer) {
       // Native story switches may briefly remove and recreate the viewer.
       closeTimer = setTimeout(() => {
         closeTimer = 0;
         if (viewer() || !opened) return;
-        opened = false; ++generation; clearTimeout(alignTimer); cancelGlide();
+        opened = false; ++generation; clearTimeout(alignTimer);
         const max = Math.max(0, document.documentElement.scrollHeight - document.documentElement.clientHeight);
-        window.scrollTo({top: Math.max(0, Math.min(max, previousY)), behavior:'smooth'});
+        const destination = Math.max(0, Math.min(max, previousY));
+        if (Math.abs(destination - window.scrollY) >= 3) window.scrollTo({top: destination, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
         intentAt = -Infinity;
       }, 350);
     }
