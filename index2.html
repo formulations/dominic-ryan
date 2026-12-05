@@ -2244,6 +2244,99 @@ transition:
 </style>
 
 <link rel="stylesheet" href="/shared-header.css">
+<style id="dr-memory-architecture">
+.dr-memory-space{position:absolute;inset:0;perspective:1100px;perspective-origin:50% 46%;pointer-events:none;overflow:hidden}
+.dr-memory-world{position:absolute;inset:0;transform-style:preserve-3d}
+.dr-memory-plane{position:absolute;left:50%;top:48%;width:90vw;height:84vh;transform-style:preserve-3d;will-change:transform,opacity}
+.dr-memory-surface{position:absolute;inset:0;background:linear-gradient(125deg,#f5f1eb,#e6ded3);box-shadow:inset 1px 0 #fff9, 0 0 60px #77634d15;border:1px solid #d8cfc2;display:flex;align-items:center;justify-content:center}
+.dr-memory-portal{position:absolute;inset:7% 11%;border:1px solid #b9a99470;border-top-left-radius:48% 30%;border-top-right-radius:48% 30%;box-shadow:0 0 0 9px #f7f2ea80,0 0 0 10px #b9a99430}
+.dr-memory-side{position:absolute;top:0;bottom:0;width:23%;background:linear-gradient(90deg,#d5c9b9,#eee8df);opacity:.9}
+.dr-memory-side.l{left:0;clip-path:polygon(0 0,100% 20%,100% 80%,0 100%)}
+.dr-memory-side.r{right:0;transform:scaleX(-1);clip-path:polygon(0 0,100% 20%,100% 80%,0 100%)}
+.dr-memory-floor{position:absolute;bottom:0;height:24%;width:100%;background:linear-gradient(#c9baa73a,#e5dcd1);clip-path:polygon(0 100%,100% 100%,73% 0,27% 0);border-top:1px solid #c8b9a8}
+.dr-memory-light{position:absolute;inset:0;background:linear-gradient(118deg,transparent 23%,#fffdf47a 24%,#fffdf400 55%);pointer-events:none;mix-blend-mode:screen}
+.dr-memory-grain{position:absolute;inset:0;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.24'/%3E%3C/svg%3E")}
+
+/* Architecture of Memory — original V3 scene transplanted into the homepage. */
+.dr-memory-environment{position:fixed;inset:0;overflow:hidden;isolation:isolate;z-index:0;pointer-events:none;background:#eee9e2}
+.dr-memory-space,.dr-memory-light,.dr-memory-grain{position:absolute;inset:0}
+.dr-memory-space{z-index:0}.dr-memory-light{z-index:1}.dr-memory-grain{z-index:2}
+.dr-memory-relief{position:absolute;right:13%;bottom:15%;width:clamp(100px,19vw,320px);aspect-ratio:1;opacity:.25;pointer-events:none;filter:drop-shadow(1px 1px 0 #fff9) drop-shadow(-1px -1px 0 #806c5544)}
+.dr-memory-relief::before{content:"";position:absolute;inset:0;background:linear-gradient(132deg,#a18a70 0%,#f8f2e8 48%,#ad967c 100%);mask:url('dr-reveals-removebg-preview.png') center/contain no-repeat;-webkit-mask:url('dr-reveals-removebg-preview.png') center/contain no-repeat;animation:dr-relief-light 28s ease-in-out infinite alternate}
+@keyframes dr-relief-light{0%{opacity:.45}100%{opacity:1}}
+.site-shell{position:relative;z-index:1}
+/* Keep the actual correspondence stationary and readable; the environment does the moving. */
+.paper{background:rgba(251,248,242,.94);opacity:1;animation:none;box-shadow:0 24px 55px rgba(70,57,47,.09),0 3px 12px rgba(70,57,47,.045)}
+.paper-content{opacity:1;animation:none;transform:none}
+.paper .signature,.final-typewriter-text,.final-typewriter-ornament{opacity:1;filter:none;transform:none}
+/* Keep the existing first-visit envelope handoff intact. */
+@media(max-width:760px){html.dr-envelope-pending .paper,body.dr-envelope-active .paper{opacity:0} .dr-memory-plane{width:125vw}}
+.dr-memory-motion{position:fixed;left:20px;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:10000;border:1px solid #a28d7755;background:#fbf8f2b8;color:#655d56;font:10px "DR Avenir Next",Arial,sans-serif;padding:8px 12px;cursor:pointer;backdrop-filter:blur(6px)}
+.dr-memory-motion:focus-visible{outline:2px solid #655d56;outline-offset:2px}
+html.dr-envelope-pending .dr-memory-motion,body.dr-envelope-active .dr-memory-motion{display:none}
+@media(prefers-reduced-motion:reduce){.dr-memory-motion{display:none}.dr-memory-relief::before{animation:none}}
+
+
+/* Open passage: preserve the original upper molding and perspective; dissolve the sill into the floor. */
+.dr-memory-surface{border-bottom:0;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 54%,rgba(0,0,0,.92) 64%,rgba(0,0,0,.48) 78%,transparent 94%);mask-image:linear-gradient(to bottom,#000 0%,#000 54%,rgba(0,0,0,.92) 64%,rgba(0,0,0,.48) 78%,transparent 94%)}
+.dr-memory-portal{border-bottom:0;bottom:-24%}
+/* Keep original top curvature despite extended legs (30% of original 86% height). */
+.dr-memory-portal{border-top-left-radius:48% 22.05%;border-top-right-radius:48% 22.05%}
+.dr-memory-floor{border-top:0;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 58%);mask-image:linear-gradient(to bottom,transparent,#000 58%)}
+/* Stationary relief behind the passing planes, illuminated by the original light layer. */
+.dr-memory-relief{right:5%;bottom:5%;width:clamp(165px,29vw,480px);opacity:.60;aspect-ratio:1;z-index:0;filter:drop-shadow(1px 1px 0 #fff9) drop-shadow(-1px -1px 0 #806c5555)}
+.dr-memory-relief::before{background:linear-gradient(132deg,#8f765e 0%,#d8c9b7 48%,#9e856c 100%);mask:url('https://dominic-ryan.com/dr-reveals-removebg-preview.png') center/contain no-repeat;-webkit-mask:url('https://dominic-ryan.com/dr-reveals-removebg-preview.png') center/contain no-repeat}
+.dr-memory-world{z-index:1}
+@media(max-width:760px){.dr-memory-relief{right:-7%;bottom:8%;width:55vw}}
+
+
+/* Ethereal passage: preserve V1 palette and perspective, no ceiling or sill. */
+.dr-memory-environment{background:#eee9e2;--dr-header-fade:150px}
+.dr-memory-environment::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(to bottom,var(--bg,#f2ede6) 0,var(--bg,#f2ede6) var(--dr-header-fade),rgba(242,237,230,.8) calc(var(--dr-header-fade) + 34px),rgba(242,237,230,0) calc(var(--dr-header-fade) + 165px))}
+.dr-memory-plane{top:53%;height:126vh;width:90vw;transform-style:flat;will-change:transform,opacity;animation:dr-passage 142.372881s linear infinite;animation-delay:var(--phase);}
+.dr-memory-surface{background:linear-gradient(125deg,#f5f1eb,#e6ded3);border:0;box-shadow:none;mask-image:linear-gradient(to bottom,transparent 0%,#000 18%,#000 59%,rgba(0,0,0,.5) 80%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 18%,#000 59%,rgba(0,0,0,.5) 80%,transparent 100%)}
+.dr-memory-portal{inset:5% 11% -36%;border:1px solid #b9a99455;border-bottom:0;border-top-left-radius:48% 27%;border-top-right-radius:48% 27%;box-shadow:0 0 0 9px #f7f2ea70,0 0 0 10px #b9a99424}
+.dr-memory-side{display:none}
+.dr-memory-floor{opacity:.27;border:0;mask-image:linear-gradient(transparent,#000);-webkit-mask-image:linear-gradient(transparent,#000)}
+.dr-memory-light{mix-blend-mode:normal;opacity:.55;animation:dr-daylight 84s ease-in-out infinite;will-change:transform}
+.dr-memory-grain{display:none}
+.dr-memory-relief{right:4%;bottom:4%;width:clamp(160px,27vw,440px);opacity:.34;filter:none;z-index:0}
+.dr-memory-relief::before{animation:none;background:linear-gradient(132deg,#9e876f,#f8f2e8 49%,#b19b82);mask:url('https://dominic-ryan.com/dr-reveals-removebg-preview.png') center/contain no-repeat;-webkit-mask:url('https://dominic-ryan.com/dr-reveals-removebg-preview.png') center/contain no-repeat}
+/* No live blur of the moving background beneath the letter/photo. */
+.photo-frame,.dr-memory-motion{backdrop-filter:none;-webkit-backdrop-filter:none}
+@keyframes dr-passage{
+ 0%{transform:translate(-50%,-50%) translateZ(-3380px);opacity:0}
+ 9.74359%{transform:translate(-50%,-50%) translateZ(-3000px);opacity:0}
+ 63.58974%{transform:translate(-50%,-50%) translateZ(-900px);opacity:.7}
+ 91.02564%{transform:translate(-50%,-50%) translateZ(170px);opacity:.7}
+ 98.20513%{transform:translate(-50%,-50%) translateZ(450px);opacity:0}
+ 100%{transform:translate(-50%,-50%) translateZ(520px);opacity:0}
+}
+@keyframes dr-daylight{0%,100%{transform:translateX(0)}25%{transform:translateX(9%)}75%{transform:translateX(-9%)}}
+.dr-memory-environment.dr-paused .dr-memory-plane,.dr-memory-environment.dr-paused .dr-memory-light{animation-play-state:paused}
+@media(max-width:760px){.dr-memory-plane{width:125vw;height:130vh}.dr-memory-relief{width:48vw;right:1%;bottom:8%}.dr-memory-environment{--dr-header-fade:120px}}
+@media(prefers-reduced-motion:reduce){.dr-memory-plane,.dr-memory-light{animation-play-state:paused!important;will-change:auto}}
+
+/* V1 restoration: original material, contrast, light and arch crown. Only lower edges are feathered. */
+.dr-memory-plane{top:48%;height:96vh;transform-style:preserve-3d}
+.dr-memory-surface{background:linear-gradient(125deg,#f5f1eb,#e6ded3);border:1px solid #d8cfc2;border-bottom:0;box-shadow:inset 1px 0 #fff9,0 0 60px #77634d15;mask-image:linear-gradient(to bottom,#000 0%,#000 65%,rgba(0,0,0,.8) 76%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 65%,rgba(0,0,0,.8) 76%,transparent 100%)}
+.dr-memory-portal{inset:7% 6.6% -24%;border:1px solid #b9a99470;border-bottom:0;border-top-left-radius:48% 23.5%;border-top-right-radius:48% 23.5%;box-shadow:0 0 0 9px #f7f2ea80,0 0 0 10px #b9a99430}
+.dr-memory-side{display:block;opacity:.65;mask-image:linear-gradient(transparent,#000 28%,#000 70%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 28%,#000 70%,transparent)}
+.dr-memory-light{background:linear-gradient(118deg,#fffdf400 13%,#fffdf40a 17%,#fffdf42a 21%,#fffdf45e 25%,#fffdf47a 30%,#fffdf44e 40%,#fffdf418 49%,#fffdf400 59%);mix-blend-mode:screen;opacity:1;animation:dr-daylight 84s ease-in-out infinite;mask-image:linear-gradient(90deg,transparent 0%,#000 9%,#000 91%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 9%,#000 91%,transparent 100%)}
+.dr-memory-environment::after{background:linear-gradient(to bottom,var(--bg,#f2ede6) 0,var(--bg,#f2ede6) calc(var(--dr-header-fade) - 20px),rgba(242,237,230,.52) calc(var(--dr-header-fade) + 12px),rgba(242,237,230,0) calc(var(--dr-header-fade) + 85px))}
+.dr-memory-floor{opacity:.55}
+@media(max-width:760px){.dr-memory-plane{height:96vh;width:125vw}.dr-memory-side{opacity:.45}}
+
+/* Extend only the wall above the arch crown. Keep the original opening geometry. */
+.dr-memory-surface{
+  top:-60%;
+  border-top:0;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 30%,#000 78.125%,rgba(0,0,0,.8) 85%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 30%,#000 78.125%,rgba(0,0,0,.8) 85%,transparent 100%);
+}
+/* Compensate for the extra wall height so the crown and legs stay in place. */
+.dr-memory-portal{top:41.875%;bottom:-15%;}
+</style>
 </head>
 
 <body id="top">
@@ -2252,17 +2345,7 @@ transition:
 
   <!-- BACKGROUND DR -->
 
-  <div
-    class="background-dr"
-    aria-hidden="true"
-  >
-
-    <img
-      src="dr-reveals-removebg-preview.png"
-      alt=""
-    >
-
-  </div>
+  <div class="dr-memory-environment" aria-hidden="true"><div aria-hidden="true" class="dr-memory-space"><div class="dr-memory-floor"></div><div class="dr-memory-world"><div class="dr-memory-plane" style="--phase: -118.64407s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -94.91525s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -71.18644s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -47.45763s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -23.72881s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -0.00000s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div></div><div class="dr-memory-side l"></div><div class="dr-memory-side r"></div></div><div class="dr-memory-light"></div><div class="dr-memory-grain"></div></div>
 
 
   <div class="site-shell">
@@ -3263,6 +3346,84 @@ function handleFinalScroll() {
   window.addEventListener('orientationchange', update);
   if ('ResizeObserver' in window) new ResizeObserver(update).observe(document.body);
   update();
+})();
+</script>
+
+<style id="dr-stable-viewport">
+/* Stable viewport geometry: mobile browser chrome and document scroll do not drive the passage. */
+.dr-memory-environment{position:fixed;top:0;left:0;right:0;bottom:auto;width:100%;height:100vh;height:100lvh;}
+.dr-memory-plane{height:96vh;height:96lvh;}
+@media(max-width:760px){.dr-memory-plane{height:96vh;height:96lvh;}}
+/* Narrower perpendicular returns; retain physical depth with a soft static junction. */
+.dr-memory-side{width:14.5%;background:linear-gradient(90deg,#d5c9b9 0%,#ddd2c4 52%,#e9e2d8 82%,#eee8df 100%);}
+</style>
+<style id="dr-production-performance">
+/* Keep the approved Open Crown art direction; only change compositing and lifecycle. */
+.dr-memory-plane{transform-style:flat;will-change:auto}
+.dr-memory-light{will-change:auto}
+.dr-memory-environment.dr-running .dr-memory-plane{will-change:transform,opacity}
+.dr-memory-environment.dr-running .dr-memory-light{will-change:transform}
+.dr-memory-environment.dr-settled .dr-memory-plane,.dr-memory-environment.dr-still .dr-memory-plane{animation-play-state:paused!important;will-change:auto!important}
+.dr-memory-environment.dr-still .dr-memory-light{animation-play-state:paused!important;will-change:auto!important}
+
+.dr-memory-environment.dr-offscreen .dr-memory-plane,.dr-memory-environment.dr-offscreen .dr-memory-light{animation-play-state:paused!important;will-change:auto!important}
+@media(prefers-reduced-motion:reduce){.dr-memory-plane,.dr-memory-light{animation-play-state:paused!important;will-change:auto!important}}
+</style>
+<script>
+(()=>{
+'use strict';
+const env=document.querySelector('.dr-memory-environment');
+if(!env)return;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const planes=Array.from(env.querySelectorAll('.dr-memory-plane'));
+const light=env.querySelector('.dr-memory-light');
+const nav=document.querySelector('.collection-navigation'),header=document.querySelector('.header');
+const duration=142.372881, endpoint=27.8/.59*1000;
+let remaining=endpoint, started=0,timer=0,raf=0,settled=false,offscreen=false,still=false,monitorStart=0,last=0,frames=0,slow=0,badWindows=0;
+const anims=()=>planes.flatMap(p=>p.getAnimations?p.getAnimations().filter(a=>a.animationName==='dr-passage'):[]);
+function stopMonitor(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;frames=slow=badWindows=0;monitorStart=0;}
+function finish(staticMode=false){
+ if(timer)clearTimeout(timer);timer=0;settled=true;still=still||staticMode;stopMonitor();
+ env.classList.remove('dr-running');
+ // Use the exact same approved resting phase, not a substitute illustration.
+ env.classList.add('dr-settled');if(still)env.classList.add('dr-still');
+ for(const a of anims()){a.pause();a.currentTime=endpoint;}
+ // CSS fallback for older engines without the Web Animations API.
+ if(!planes[0]?.getAnimations)for(const p of planes){const phase=parseFloat(p.style.getPropertyValue('--phase'))||0;p.style.animationDelay=(phase-endpoint/1000)+'s';}
+ 
+}
+function sample(t){
+ if(settled||document.hidden||offscreen||reduced.matches){stopMonitor();return;}
+ if(!monitorStart)monitorStart=t;
+ if(last){const delta=t-last;frames++;if(delta>42)slow++;}
+ last=t;
+ if(t-monitorStart>=2200){
+  const bad=frames>0&&(slow/frames>.30||frames/(t-monitorStart)*1000<23);
+  badWindows=bad?badWindows+1:0;
+  frames=slow=0;monitorStart=t;
+  if(badWindows>=2){finish(true);return;}
+ }
+ raf=requestAnimationFrame(sample);
+}
+function sync(){
+ const inactive=document.hidden||offscreen||reduced.matches;
+ env.classList.toggle('dr-paused',inactive);
+ env.classList.toggle('dr-offscreen',offscreen);
+ if(timer){clearTimeout(timer);timer=0;remaining=Math.max(0,remaining-(performance.now()-started));}
+ stopMonitor();
+ if(reduced.matches&&!settled){finish(true);return;}
+ if(!inactive&&!settled){env.classList.add('dr-running');started=performance.now();timer=setTimeout(()=>finish(false),remaining);raf=requestAnimationFrame(sample);}
+ else env.classList.remove('dr-running');
+}
+function fade(){const el=nav||header;if(!el)return;let y=0,n=el;while(n){y+=n.offsetTop||0;n=n.offsetParent;}env.style.setProperty('--dr-header-fade',Math.round(y+el.offsetHeight+5)+'px');}
+if(window.ResizeObserver){const ro=new ResizeObserver(fade);if(nav)ro.observe(nav);if(header)ro.observe(header);}
+window.addEventListener('orientationchange',fade,{passive:true});
+// Pause graphics work once the correspondence is no longer visible; retain its resting appearance.
+const section=document.querySelector('.letter-wrap');
+if(section&&window.IntersectionObserver){new IntersectionObserver(entries=>{const next=!entries[0].isIntersecting;if(next!==offscreen){offscreen=next;sync();}},{rootMargin:'200px 0px'}).observe(section);}
+document.addEventListener('visibilitychange',sync);
+if(reduced.addEventListener)reduced.addEventListener('change',sync);else if(reduced.addListener)reduced.addListener(sync);
+fade();sync();
 })();
 </script>
 </body>
