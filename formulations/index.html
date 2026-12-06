@@ -177,7 +177,7 @@
     right: 0;
     bottom: -5px;
     height: 1px;
-    background: var(--ink);
+    background: #9d8873;
     transform: scaleX(0);
     transform-origin: center;
     transition: transform .3s ease;
@@ -529,9 +529,16 @@
 </style>
 
 <style id="dr-natural-daylight-v16">
-@property --dr-daylight-shift { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
-@property --dr-daylight-angle { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
-.formulations-main { --dr-daylight-shift: 0%; --dr-daylight-angle: 0deg; animation: dr-daylight-v16 18s linear infinite alternate; }
+/* Scope the existing daylight to the three surfaces that actually use it.
+   Non-inheriting properties avoid invalidating the embedded widget subtrees.
+   The original gradient stops, continuous 18-second sweep and direction are retained. */
+@property --dr-daylight-shift { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --dr-daylight-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.formulations-main :is(.arch,.bench,.gallery) {
+  --dr-daylight-shift: 0%;
+  --dr-daylight-angle: 0deg;
+  animation: dr-daylight-v16 18s linear infinite alternate;
+}
 @keyframes dr-daylight-v16 {
   from { --dr-daylight-shift: 0%; --dr-daylight-angle: 0deg; }
   to { --dr-daylight-shift: 76%; --dr-daylight-angle: 24deg; }
