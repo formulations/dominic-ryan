@@ -642,6 +642,16 @@
 @media(max-width:320px){.site-shell .formulations-main .room{padding-inline:clamp(5px,4vw,14px)}.formulations-main .collection-heading h1{font-size:clamp(12px,6.5vw,21px);white-space:normal;overflow-wrap:anywhere}.formulations-main .gallery{padding-inline:3px}.formulations-main .dr-digest-frame{padding-inline:0}}
 @media(any-pointer:fine){.sk-highlights-strip-viewport{cursor:grab}.sk-highlights-strip-viewport.dr-highlight-dragging,.sk-highlights-strip-viewport.dr-highlight-dragging *{cursor:grabbing!important;user-select:none!important}}
 </style>
+<style id="dr-collection-delivery-critical">
+/* Before first paint: hide the entire provider surface, not its individual loaders. */
+.formulations-main .dr-delivery-pending{position:relative;min-height:var(--dr-delivery-reserve)}
+.formulations-main .instagram-highlights.dr-delivery-pending{--dr-delivery-reserve:clamp(72px,10vw,135px)}
+.formulations-main .instagram-grid.dr-delivery-pending{--dr-delivery-reserve:min(65vw,350px)}
+.formulations-main .dr-delivery-pending > .sk-ww-instagram-story-highlights,
+.formulations-main .dr-delivery-pending > .elfsight-app-149e3c46-7ba9-47e5-b87f-8d51c5619fc4{opacity:0!important;pointer-events:none!important}
+.formulations-main .dr-delivery-status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;z-index:2;pointer-events:none;color:#51463e;font:10px/1.6 'DR Avenir Next','Avenir Next',Arial,sans-serif;letter-spacing:.12em;text-align:center}
+.formulations-main .dr-delivery-status button{pointer-events:auto;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;border-bottom:1px solid #9d8873;padding:4px 0;cursor:pointer}
+</style>
 </head>
 <body id="top">
   <div class="dr-scroll-progress" aria-hidden="true"></div>
@@ -684,8 +694,9 @@
     <p class="eyebrow">THE PRIVATE COLLECTION</p>
   </header>
         <div class="frieze">
-          <div class="instagram-highlights" data-no-swipe>
+          <div class="instagram-highlights dr-delivery-pending" data-no-swipe>
       <div class="sk-ww-instagram-story-highlights" data-embed-id="25734002"></div>
+      <div class="dr-delivery-status" role="status"><span>LOADING COLLECTION</span></div>
     </div>
         </div>
       </div>
@@ -693,8 +704,9 @@
     </section>
     <section class="gallery" aria-label="The digest">
       <div class="dr-digest-frame">
-        <div class="instagram-grid">
+        <div class="instagram-grid dr-delivery-pending">
       <div class="elfsight-app-149e3c46-7ba9-47e5-b87f-8d51c5619fc4" data-elfsight-app-lazy></div>
+      <div class="dr-delivery-status" role="status"><span>LOADING COLLECTION</span></div>
     </div>
       </div>
     </section>
@@ -1090,6 +1102,6 @@
   for (const item of host.querySelectorAll(selector)) attach(item);
 })();
 </script>
-<script src="/dr-collection-delivery.js" defer></script>
+<script src="/dr-collection-delivery.js?v=2" defer></script>
 </body>
 </html>
