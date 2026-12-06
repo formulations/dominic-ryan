@@ -5,6 +5,23 @@
 <head>
 
 <script>
+/* Coalesce desktop scroll-related callbacks into one native frame request.
+   Preserve callback order, frame timestamps, and next-frame scheduling. */
+(()=>{
+ const desktop=matchMedia('(min-width:761px)');
+ let pending=[], scheduled=false;
+ window.drRequestScrollFrame=callback=>{
+  if(!desktop.matches)return requestAnimationFrame(callback);
+  pending.push(callback);
+  if(!scheduled){scheduled=true;requestAnimationFrame(now=>{
+   const batch=pending;pending=[];scheduled=false;
+   for(const fn of batch){try{fn(now);}catch(error){setTimeout(()=>{throw error;},0);}}
+  });}
+  return 1;
+ };
+})();
+</script>
+<script>
 /* Automatically remove UTM parameters from the address bar */
 (() => {
   function cleanUTMParameters() {
@@ -2917,7 +2934,7 @@ class="final-typewriter-ornament"
 
 
       window
-        .requestAnimationFrame(
+        .drRequestScrollFrame(
           updatePhotoParallax
         );
 
@@ -3291,7 +3308,7 @@ function handleFinalScroll() {
   if (!backToTop) return;
   let ticking=false;
   const update=()=>{ticking=false;backToTop.classList.toggle("is-visible",window.scrollY>500);};
-  window.addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(update);}}, {passive:true});
+  window.addEventListener("scroll",()=>{if(!ticking){ticking=true;window.drRequestScrollFrame(update);}}, {passive:true});
   window.addEventListener("resize",update);
   backToTop.addEventListener("click",scrollUp);
   update();
@@ -3344,7 +3361,7 @@ function handleFinalScroll() {
     displayed += (target - displayed) * alpha;
     if (Math.abs(target - displayed) < 0.000005) displayed = target;
     paint(displayed);
-    if (displayed !== target) raf = requestAnimationFrame(tick);
+    if (displayed !== target) raf = window.drRequestScrollFrame(tick);
     else last = 0;
   }
   function update() {
@@ -3356,7 +3373,7 @@ function handleFinalScroll() {
       paint(displayed);
       return;
     }
-    if (!raf) raf = requestAnimationFrame(tick);
+    if (!raf) raf = window.drRequestScrollFrame(tick);
   }
   window.addEventListener('scroll', update, {passive:true});
   window.addEventListener('resize', update, {passive:true});
@@ -3547,6 +3564,11 @@ fade();sync();
  }
 }
 </style>
+<style id="dr-desktop-compositor-hint">
+@media(min-width:761px){
+ .dr-memory-environment:not(.dr-offscreen):not(.dr-paused) .dr-memory-plane:nth-child(odd) .dr-memory-portal{will-change:transform;}
+}
+</style>
 <script id="dr-desktop-hallway-lifecycle">
 (()=>{
  const desktop=matchMedia('(min-width:761px)');
@@ -3559,9 +3581,9 @@ fade();sync();
   frame=0;
   if(!desktop.matches)return;
   const rise=Math.round(Math.min(Math.max(0,window.scrollY),window.innerHeight*0.95));
-  if(rise!==last){for(const portal of portals)portal.style.setProperty('--dr-desktop-crown-rise',rise+'px');last=rise;}
+  if(rise!==last){for(const portal of portals)portal.style.transform='translateY('+(-rise)+'px)';last=rise;}
  };
- const queue=()=>{if(!frame)frame=requestAnimationFrame(paint);};
+ const queue=()=>{if(!frame)frame=window.drRequestScrollFrame(paint);};
  window.addEventListener('scroll',queue,{passive:true});
  window.addEventListener('resize',queue,{passive:true});
  window.addEventListener('pageshow',queue);
