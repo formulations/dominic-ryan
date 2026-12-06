@@ -2,8 +2,8 @@
    DOMINIC RYAN — CONTACT FORM
    Self-contained CSS, HTML, and JavaScript
 
-   Formspree:
-   https://formspree.io/f/xzedoqkn
+   Cloudflare Worker:
+   https://dr-contact.dominic-ryan.workers.dev/
 
    Designed for Dominic Ryan | Formulations
 
@@ -13,7 +13,7 @@
    - Rich-text message formatting
    - Mobile keyboard-aware scrolling
    - Background scroll preservation
-   - Formspree submission
+   - Resend submission via Cloudflare
    - Submission success confirmation
 
    Automatic draft saving has been removed.
@@ -22,7 +22,7 @@
 (() => {
   "use strict";
 
-  const FORMSPREE_URL = "https://formspree.io/f/xzedoqkn";
+  const CONTACT_URL = "https://dr-contact.dominic-ryan.workers.dev/";
 
   /* Prevent duplicate initialization. */
 
@@ -1607,7 +1607,7 @@
               aria-label="Your name"
               autocomplete="off"
               required
-              maxlength="150"
+              maxlength="100"
             >
 
           </label>
@@ -3389,8 +3389,76 @@
   );
 
   /* =========================================================
-     FORMSPREE SUBMISSION
+     SECURE CONTACT SUBMISSION
      ========================================================= */
+
+  // Load verification only when a visitor submits the contact form.
+  const TURNSTILE_SITE_KEY = "0x4AAAAAAGjMj8SOlI5b0yDA";
+  let turnstileLoading;
+
+  function loadTurnstile() {
+    if (window.turnstile && typeof window.turnstile.render === "function") {
+      return Promise.resolve(window.turnstile);
+    }
+    if (turnstileLoading) return turnstileLoading;
+    turnstileLoading = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      const timer = setTimeout(() => fail(), 15000);
+      function fail() {
+        clearTimeout(timer);
+        script.remove();
+        reject(new Error("Verification unavailable."));
+      }
+      script.onerror = fail;
+      script.onload = () => {
+        if (!window.turnstile) return fail();
+        window.turnstile.ready(() => {
+          clearTimeout(timer);
+          resolve(window.turnstile);
+        });
+      };
+      document.head.appendChild(script);
+    }).catch(error => {
+      turnstileLoading = undefined;
+      throw error;
+    });
+    return turnstileLoading;
+  }
+
+  async function getContactToken() {
+    const api = await loadTurnstile();
+    const container = document.createElement("div");
+    form.appendChild(container);
+    let widgetId;
+    let timer;
+    try {
+      return await new Promise((resolve, reject) => {
+        const fail = () => reject(new Error("Verification failed."));
+        timer = setTimeout(fail, 30000);
+        widgetId = api.render(container, {
+          sitekey: TURNSTILE_SITE_KEY,
+          execution: "execute",
+          "response-field": false,
+          retry: "never",
+          callback: resolve,
+          "error-callback": fail,
+          "expired-callback": fail,
+          "timeout-callback": fail,
+          "unsupported-callback": fail
+        });
+        api.execute(container);
+      });
+    } finally {
+      clearTimeout(timer);
+      try {
+        if (widgetId != null) api.remove(widgetId);
+      } finally {
+        container.remove();
+      }
+    }
+  }
 
   form.addEventListener(
     "submit",
@@ -3465,7 +3533,7 @@
       /* MESSAGE LENGTH */
 
       if (
-        message.length > 20000
+        message.length > 10000
       ) {
 
         status.textContent =
@@ -3487,16 +3555,17 @@
       const payload = {
         name,
         email,
-        _replyto: email,
         subject,
         message
       };
 
       try {
 
+        payload.turnstileToken = await getContactToken();
+
         const response =
           await fetch(
-            FORMSPREE_URL,
+            CONTACT_URL,
             {
 
               method: "POST",
@@ -3511,6 +3580,8 @@
 
               },
 
+              signal: AbortSignal.timeout(35000),
+
               body:
                 JSON.stringify(
                   payload
@@ -3519,8 +3590,10 @@
             }
           );
 
+        const result = await response.json();
+
         if (
-          !response.ok
+          !response.ok || result.success !== true
         ) {
 
           throw new Error(
@@ -3530,7 +3603,7 @@
         }
 
         /*
-          Formspree has confirmed successful submission.
+          The contact Worker has confirmed successful submission.
         */
 
         submissionSucceeded = true;
