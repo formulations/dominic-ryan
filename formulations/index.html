@@ -796,7 +796,7 @@
   <button class="dr-back-to-top" id="dr-back-to-top" type="button" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"></path><path d="M5 12L12 5L19 12"></path></svg></button>
   <script src="https://widgets.sociablekit.com/instagram-story-highlights/widget.js" defer></script>
   <script src="https://elfsightcdn.com/platform.js" async></script>
-  <script src="/dominic-ryan-contact-addon.js" defer></script>
+  <script src="/dominic-ryan-contact-home-collection.js" defer></script>
   <script src="/dominic-ryan-stories.js" defer></script>
   <script>
     (()=>{'use strict';const backToTop=document.getElementById('dr-back-to-top');const footerReturn=document.getElementById('dr-footer-return');const scrollUp=()=>window.scrollTo({top:0,behavior:'smooth'});if(footerReturn)footerReturn.addEventListener('click',scrollUp);if(!backToTop)return;let ticking=false;function update(){ticking=false;backToTop.classList.toggle('is-visible',window.scrollY>500)}function request(){if(ticking)return;ticking=true;requestAnimationFrame(update)}addEventListener('scroll',request,{passive:true});addEventListener('resize',request);backToTop.addEventListener('click',scrollUp);update()})();
@@ -1064,21 +1064,32 @@
   const host = document.querySelector('.instagram-highlights');
   if (!host) return;
   const selector = '.sk-highlights-strip-viewport .sk-posts-story-item';
-  function attach() {
-    for (const item of host.querySelectorAll(selector)) {
-      if (item.querySelector(':scope > .dr-picture-light')) continue;
-      const lamp = document.createElement('span');
-      lamp.className = 'dr-picture-light';
-      lamp.setAttribute('aria-hidden', 'true');
-      item.append(lamp);
-    }
+  function attach(item) {
+    if (item.querySelector(':scope > .dr-picture-light')) return;
+    const lamp = document.createElement('span');
+    lamp.className = 'dr-picture-light';
+    lamp.setAttribute('aria-hidden', 'true');
+    item.append(lamp);
   }
-  // Only discover newly rendered buttons; never track scrolling or coordinates.
+  // Inspect only changed branches, including items whose lamp was removed.
   new MutationObserver(records => {
-    if (records.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && !n.classList.contains('dr-picture-light')))) attach();
+    const candidates = new Set();
+    for (const record of records) {
+      const parent = record.target instanceof Element && record.target.closest(selector);
+      if (parent) candidates.add(parent);
+      for (const node of record.addedNodes) {
+        if (!(node instanceof Element) || node.classList.contains('dr-picture-light')) continue;
+        if (node.matches(selector)) candidates.add(node);
+        for (const item of node.querySelectorAll('.sk-posts-story-item')) {
+          if (item.matches(selector)) candidates.add(item);
+        }
+      }
+    }
+    for (const item of candidates) if (host.contains(item)) attach(item);
   }).observe(host, {childList:true, subtree:true});
-  attach();
+  for (const item of host.querySelectorAll(selector)) attach(item);
 })();
 </script>
+<script src="/dr-collection-delivery.js" defer></script>
 </body>
 </html>
