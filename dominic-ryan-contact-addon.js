@@ -1906,6 +1906,24 @@
   const toolbar =
     overlay.querySelector(".dr-contact-toolbar");
 
+  // Keep normal Tab navigation in the form; Alt+F10 enters the toolbar.
+  const formatButtons = Array.from(toolbar.querySelectorAll("button[data-format]"));
+  formatButtons.forEach(button => { button.tabIndex = -1; });
+  editor.setAttribute("aria-keyshortcuts", "Alt+F10");
+  let toolbarRange = null;
+
+  function returnToEditor() {
+    editor.focus({preventScroll: true});
+    if (toolbarRange && editor.contains(toolbarRange.commonAncestorContainer)) {
+      const selection = window.getSelection();
+      if (selection) {
+        selection.removeAllRanges();
+        selection.addRange(toolbarRange);
+      }
+    }
+    toolbarRange = null;
+  }
+
   const confirmation =
     overlay.querySelector(".dr-contact-confirmation");
 
@@ -2601,6 +2619,8 @@
     }
 
     modalOpen = true;
+    // Warm the API without issuing or consuming a token.
+    loadTurnstile().catch(() => {});
 
     previousFocus =
       document.activeElement;
@@ -3156,6 +3176,32 @@
         return;
       }
 
+      if (event.altKey && event.key === "F10" && document.activeElement === editor && !confirmationOpen) {
+        event.preventDefault();
+        const selection = window.getSelection();
+        toolbarRange = selection && selection.rangeCount && editor.contains(selection.getRangeAt(0).commonAncestorContainer)
+          ? selection.getRangeAt(0).cloneRange() : null;
+        formatButtons[0]?.focus({preventScroll: true});
+        return;
+      }
+      if (toolbar.contains(document.activeElement) && !confirmationOpen) {
+        const index = formatButtons.indexOf(document.activeElement);
+        const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
+        if (keys.includes(event.key)) {
+          event.preventDefault();
+          const next = event.key === "Home" ? 0 : event.key === "End" ? formatButtons.length - 1
+            : (index + (event.key === "ArrowLeft" ? -1 : 1) + formatButtons.length) % formatButtons.length;
+          formatButtons[next]?.focus({preventScroll: true});
+          return;
+        }
+        if (event.key === "Escape" || event.key === "Tab") {
+          event.preventDefault();
+          returnToEditor();
+          if (event.key === "Tab" && event.shiftKey) form.elements.subject.focus();
+          return;
+        }
+      }
+
       /* ESCAPE */
 
       if (
@@ -3194,6 +3240,19 @@
           Keep Writing and Discard Message.
         */
 
+        if (!confirmationOpen && !dialog.classList.contains("is-success")) {
+          const active = document.activeElement;
+          const next = active === form.elements.subject && !event.shiftKey ? editor
+            : active === editor && event.shiftKey ? form.elements.subject
+            : active === editor && !event.shiftKey && !submitButton.disabled ? submitButton
+            : active === submitButton && event.shiftKey ? editor : null;
+          if (next) {
+            event.preventDefault();
+            next.focus();
+            return;
+          }
+        }
+
         const selector = confirmationOpen
           ? ".dr-contact-confirmation button:not([disabled])"
           : 'button:not([disabled]), input:not([disabled]), [contenteditable="true"], a[href]';
@@ -3205,7 +3264,7 @@
             )
           ).filter(
             element =>
-              element.getClientRects().length
+              element.getClientRects().length && element.tabIndex >= 0
           );
 
         if (
@@ -3286,9 +3345,7 @@
       const format =
         button.dataset.format;
 
-      editor.focus({
-        preventScroll: true
-      });
+      returnToEditor();
 
       if (
         format === "bold"
@@ -3392,7 +3449,35 @@
      SECURE CONTACT SUBMISSION
      ========================================================= */
 
-  // Load verification only when a visitor submits the contact form.
+  // Send a restricted formatting tree, never raw HTML.
+  function contactRichText() {
+    const allowed = new Set(["b", "strong", "i", "em", "u", "ul", "ol", "li", "p", "div", "br", "a"]);
+    function visit(node, depth = 0) {
+      if (node.nodeType === Node.TEXT_NODE) return [node.nodeValue || ""];
+      if (node.nodeType !== Node.ELEMENT_NODE) return [];
+      if (depth > 30) throw new Error("Message formatting is too complex.");
+      const tag = node.localName.toLowerCase();
+      if (["script", "style", "iframe", "object", "svg", "template"].includes(tag)) return [];
+      let children = Array.from(node.childNodes).flatMap(child => visit(child, depth + 1));
+      if (tag === "br") return [{t: "br"}];
+      if (tag === "a") {
+        children = [{t: "a", href: node.getAttribute("href") || "", c: children}];
+      } else if (allowed.has(tag)) {
+        children = [{t: tag, c: children}];
+      }
+      // Chromium and Safari can express editor formatting using inline spans.
+      const style = node.style;
+      if (style) {
+        if (/^(bold|[6-9]00)$/.test(style.fontWeight)) children = [{t: "strong", c: children}];
+        if (/^(italic|oblique)$/.test(style.fontStyle)) children = [{t: "em", c: children}];
+        if (/\bunderline\b/.test(style.textDecorationLine || style.textDecoration)) children = [{t: "u", c: children}];
+      }
+      return children;
+    }
+    return Array.from(editor.childNodes).flatMap(node => visit(node));
+  }
+
+  // Preload verification when the form opens; obtain a fresh token on submit.
   const TURNSTILE_SITE_KEY = "0x4AAAAAAGjMj8SOlI5b0yDA";
   let turnstileLoading;
 
@@ -3441,14 +3526,15 @@
           sitekey: TURNSTILE_SITE_KEY,
           execution: "execute",
           "response-field": false,
-          retry: "never",
+          retry: "auto",
+          "retry-interval": 1000,
           callback: resolve,
-          "error-callback": fail,
+          "error-callback": () => true,
           "expired-callback": fail,
           "timeout-callback": fail,
           "unsupported-callback": fail
         });
-        api.execute(container);
+        api.execute(widgetId);
       });
     } finally {
       clearTimeout(timer);
@@ -3561,7 +3647,13 @@
 
       try {
 
+        payload.richMessage = contactRichText();
         payload.turnstileToken = await getContactToken();
+        if (new TextEncoder().encode(JSON.stringify(payload)).byteLength > 65536) {
+          status.textContent = "Please shorten your message or simplify its formatting before sending.";
+          status.classList.add("is-error");
+          return;
+        }
 
         const response =
           await fetch(
