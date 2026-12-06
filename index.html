@@ -2340,24 +2340,24 @@ html.dr-envelope-pending .dr-memory-motion,body.dr-envelope-active .dr-memory-mo
 .dr-mobile-memory{display:none}
 @media(max-width:760px){
  .dr-mobile-memory{display:block;position:fixed;inset:0;overflow:hidden;isolation:isolate;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 34% 32%,#faf7f1 0%,#eee8df 47%,#ded3c6 100%);}
- .dr-mobile-memory .dr-mobile-wall{position:absolute;inset:0;background:linear-gradient(112deg,#f4eee5 0%,#f9f6f0 29%,#eee7dc 64%,#e2d8cb 100%);}
+ .dr-mobile-memory .dr-mobile-wall{position:absolute;inset:0;background:linear-gradient(128deg,#f5eee5 0%,#f6f1e9 23%,#e9dfd2 63%,#d9cbbb 100%);}
  .dr-mobile-memory .dr-mobile-return{position:absolute;inset:0;background:linear-gradient(90deg,#b9a99466 0%,#d5c6b552 5%,transparent 22%,transparent 78%,#d5c6b552 95%,#b9a99466 100%);}
  /* The broad crown is visible in the narrow space before the correspondence.
     The legs continue outside the paper rather than competing with its contents. */
- .dr-mobile-memory .dr-mobile-arch{position:absolute;left:2%;right:2%;top:calc(var(--dr-mobile-nav-bottom, 118px) + 10px);bottom:-32%;border:1px solid #a58e7499;border-bottom:0;border-radius:50% 50% 0 0 / clamp(116px,34vw,210px) clamp(116px,34vw,210px) 0 0;background:radial-gradient(ellipse at 32% 18%,#fffdf77a 0%,transparent 49%),linear-gradient(110deg,#d5c6b53b,#fdfaf34a 24%,#f9f5ed10 65%,#bba68b35);box-shadow:0 0 0 5px #f8f2ead9,0 0 0 6px #b9a99470,inset 11px 14px 30px #8e765d35,inset -3px 1px 10px #fff9;mask-image:linear-gradient(to bottom,#000 0%,#000 74%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 74%,transparent 100%);}
+ .dr-mobile-memory .dr-mobile-arch{position:absolute;left:2%;right:2%;top:calc(var(--dr-mobile-nav-bottom, 118px) + 10px);bottom:-32%;border:1px solid #a58e747a;border-bottom:0;border-radius:50% 50% 0 0 / clamp(116px,34vw,210px) clamp(116px,34vw,210px) 0 0;background:radial-gradient(ellipse at 32% 18%,#f3e9dc40 0%,transparent 49%),linear-gradient(110deg,#d8caba 0%,#e3d8ca 24%,#dfd2c2 65%,#d2c2af 100%);box-shadow:0 0 0 4px #f8f2ea88,0 0 0 5px #b9a99460,inset 11px 14px 30px #8e765d35,inset -3px 1px 10px #fff9;mask-image:linear-gradient(to bottom,#000 0%,#000 74%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 74%,transparent 100%);}
  .dr-mobile-memory .dr-mobile-arch{opacity:1;will-change:opacity;}
  .dr-mobile-memory.dr-mobile-arch-gone .dr-mobile-arch{visibility:hidden;will-change:auto;}
- .dr-mobile-memory .dr-mobile-arch-inner{position:absolute;inset:9px 7px 0;border:1px solid #b9a99475;border-bottom:0;border-radius:inherit;box-shadow:0 0 0 2px #fff9;}
- .dr-mobile-memory .dr-mobile-daylight{position:absolute;inset:0 -35%;background:linear-gradient(118deg,transparent 10%,#fffdf416 20%,#fffdf460 29%,#fffdf499 36%,#fffdf43d 48%,transparent 65%);opacity:.76;animation:dr-mobile-daylight 28s ease-in-out infinite alternate;mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);}
+ .dr-mobile-memory .dr-mobile-arch-inner{position:absolute;inset:9px 7px 0;border:1px solid #b9a99475;border-bottom:0;border-radius:inherit;box-shadow:0 0 0 2px #fff6;}
+ .dr-mobile-memory .dr-mobile-daylight{position:absolute;inset:0 -35%;background:linear-gradient(132deg,transparent 15%,#fffdf610 23%,#fffdf658 31%,#fffdf6bd 40%,#fffdf68a 47%,#fffdf625 56%,transparent 66%);opacity:.88;will-change:transform;animation:dr-mobile-daylight 20s linear infinite alternate;mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);}
  .dr-mobile-memory .dr-mobile-header-blend{position:absolute;inset:0;background:linear-gradient(to bottom,#f2ede6 0%,#f2ede6 calc(var(--dr-mobile-nav-bottom, 118px) - 20px),#f2ede6b0 var(--dr-mobile-nav-bottom, 118px),transparent calc(var(--dr-mobile-nav-bottom, 118px) + 32px));}
  .dr-mobile-memory.dr-mobile-paused .dr-mobile-daylight{animation-play-state:paused;}
- @keyframes dr-mobile-daylight{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+ @keyframes dr-mobile-daylight{from{transform:translate3d(-14%,-6%,0)}to{transform:translate3d(14%,6%,0)}}
  @media(prefers-reduced-motion:reduce){.dr-mobile-memory .dr-mobile-daylight{animation:none;}}
  /* Keep the page shell transparent so the background can show in existing gaps. */
  .site-shell{background-color:transparent;}
  /* Only move the correspondence; preserve the original header and navigation layout. */
- html:not(.dr-envelope-pending) body:not(.dr-envelope-active):not(:has(#dr-envelope-experience)):not(:has(#dr-envelope-inline)) .letter-wrap{padding-top:calc(38px + clamp(80px,22vw,100px));}
- .site-shell .paper{background:#fbf8f2;}
+ html:not(.dr-envelope-pending) body:not(.dr-envelope-active):not(:has(#dr-envelope-experience)):not(:has(#dr-envelope-inline)) .letter-wrap{padding-top:calc(38px + clamp(60px,16.5vw,75px));}
+ .site-shell .paper{background:#fbf8f2;align-self:center;margin-inline:auto;}
 
 }
 </style>
