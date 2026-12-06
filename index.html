@@ -2335,9 +2335,37 @@ html.dr-envelope-pending .dr-memory-motion,body.dr-envelope-active .dr-memory-mo
 /* Compensate for the extra wall height so the crown and legs stay in place. */
 .dr-memory-portal{top:41.875%;bottom:-15%;}
 </style>
+
+<style id="dr-mobile-architecture-experiment">
+.dr-mobile-memory{display:none}
+@media(max-width:760px){
+ .dr-mobile-memory{display:block;position:fixed;inset:0;overflow:hidden;isolation:isolate;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 34% 32%,#faf7f1 0%,#eee8df 47%,#ded3c6 100%);}
+ .dr-mobile-memory .dr-mobile-wall{position:absolute;inset:0;background:linear-gradient(112deg,#f4eee5 0%,#f9f6f0 29%,#eee7dc 64%,#e2d8cb 100%);}
+ .dr-mobile-memory .dr-mobile-return{position:absolute;inset:0;background:linear-gradient(90deg,#b9a99466 0%,#d5c6b552 5%,transparent 22%,transparent 78%,#d5c6b552 95%,#b9a99466 100%);}
+ /* The broad crown is visible in the narrow space before the correspondence.
+    The legs continue outside the paper rather than competing with its contents. */
+ .dr-mobile-memory .dr-mobile-arch{position:absolute;left:2%;right:2%;top:calc(var(--dr-mobile-nav-bottom, 118px) + 10px);bottom:-32%;border:1px solid #a58e7499;border-bottom:0;border-radius:50% 50% 0 0 / clamp(116px,34vw,210px) clamp(116px,34vw,210px) 0 0;background:radial-gradient(ellipse at 32% 18%,#fffdf77a 0%,transparent 49%),linear-gradient(110deg,#d5c6b53b,#fdfaf34a 24%,#f9f5ed10 65%,#bba68b35);box-shadow:0 0 0 5px #f8f2ead9,0 0 0 6px #b9a99470,inset 11px 14px 30px #8e765d35,inset -3px 1px 10px #fff9;mask-image:linear-gradient(to bottom,#000 0%,#000 74%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 74%,transparent 100%);}
+ .dr-mobile-memory .dr-mobile-arch{opacity:1;will-change:opacity;}
+ .dr-mobile-memory.dr-mobile-arch-gone .dr-mobile-arch{visibility:hidden;will-change:auto;}
+ .dr-mobile-memory .dr-mobile-arch-inner{position:absolute;inset:9px 7px 0;border:1px solid #b9a99475;border-bottom:0;border-radius:inherit;box-shadow:0 0 0 2px #fff9;}
+ .dr-mobile-memory .dr-mobile-daylight{position:absolute;inset:0 -35%;background:linear-gradient(118deg,transparent 10%,#fffdf416 20%,#fffdf460 29%,#fffdf499 36%,#fffdf43d 48%,transparent 65%);opacity:.76;animation:dr-mobile-daylight 28s ease-in-out infinite alternate;mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);}
+ .dr-mobile-memory .dr-mobile-header-blend{position:absolute;inset:0;background:linear-gradient(to bottom,#f2ede6 0%,#f2ede6 calc(var(--dr-mobile-nav-bottom, 118px) - 20px),#f2ede6b0 var(--dr-mobile-nav-bottom, 118px),transparent calc(var(--dr-mobile-nav-bottom, 118px) + 32px));}
+ .dr-mobile-memory.dr-mobile-paused .dr-mobile-daylight{animation-play-state:paused;}
+ @keyframes dr-mobile-daylight{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+ @media(prefers-reduced-motion:reduce){.dr-mobile-memory .dr-mobile-daylight{animation:none;}}
+ /* Keep the page shell transparent so the background can show in existing gaps. */
+ .site-shell{background-color:transparent;}
+ /* Only move the correspondence; preserve the original header and navigation layout. */
+ html:not(.dr-envelope-pending) body:not(.dr-envelope-active):not(:has(#dr-envelope-experience)):not(:has(#dr-envelope-inline)) .letter-wrap{padding-top:calc(38px + clamp(80px,22vw,100px));}
+ .site-shell .paper{background:#fbf8f2;}
+
+}
+</style>
 </head>
 
 <body id="top">
+<div class="dr-mobile-memory" aria-hidden="true"><div class="dr-mobile-wall"></div><div class="dr-mobile-return"></div><div class="dr-mobile-arch"><div class="dr-mobile-arch-inner"></div></div><div class="dr-mobile-daylight"></div><div class="dr-mobile-header-blend"></div></div>
+
   <div class="dr-scroll-progress" aria-hidden="true"></div>
 
 
@@ -3505,7 +3533,7 @@ fade();sync();
 </style>
 <style id="dr-passage-peripheral-feather">
 @media(min-width:761px){
- .dr-memory-environment .dr-memory-plane:not(:nth-child(3)) .dr-memory-surface{
+ .dr-memory-environment .dr-memory-plane .dr-memory-surface{
   -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 30%,#000 71%,#000c 83%,transparent 100%),linear-gradient(to right,transparent 0%,#000 7%,#000 93%,transparent 100%);
   mask-image:linear-gradient(to bottom,transparent 0%,#000 30%,#000 71%,#000c 83%,transparent 100%),linear-gradient(to right,transparent 0%,#000 7%,#000 93%,transparent 100%);
   -webkit-mask-composite:source-in;
@@ -3513,6 +3541,10 @@ fade();sync();
  }
 }
 </style>
+
+<script id="dr-mobile-architecture-lifecycle">
+(()=>{const env=document.querySelector('.dr-mobile-memory');const section=document.querySelector('.letter-wrap');if(!env)return;const nav=document.querySelector('.collection-navigation');const header=document.querySelector('.header');const mobile=matchMedia('(max-width:760px)');const align=()=>{if(!mobile.matches)return;const target=nav&&nav.getBoundingClientRect().height?nav:header;if(target){const bottom=target.getBoundingClientRect().bottom+window.scrollY;env.style.setProperty('--dr-mobile-nav-bottom',Math.round(bottom)+'px');}};if('ResizeObserver' in window){const ro=new ResizeObserver(align);if(nav)ro.observe(nav);if(header)ro.observe(header);}window.addEventListener('resize',align,{passive:true});window.addEventListener('load',align);if(document.fonts)document.fonts.ready.then(align);align();const arch=env.querySelector('.dr-mobile-arch');let frame=0,fadeStart=0,fadeEnd=1,last=-1;const paint=()=>{frame=0;if(!mobile.matches||!arch)return;const y=window.scrollY;const t=Math.max(0,Math.min(1,(y-fadeStart)/(fadeEnd-fadeStart)));const opacity=1-t*t*(3-2*t);if(opacity!==last){arch.style.opacity=String(opacity);env.classList.toggle('dr-mobile-arch-gone',opacity===0);last=opacity;}};const queue=()=>{if(mobile.matches&&!frame)frame=requestAnimationFrame(paint);};const measure=()=>{const h=window.innerHeight;fadeStart=h*.12;fadeEnd=h*.85;queue();};window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',measure,{passive:true});window.addEventListener('pageshow',measure);measure();let outside=false;const sync=()=>env.classList.toggle('dr-mobile-paused',document.hidden||outside);document.addEventListener('visibilitychange',sync);sync();})();
+</script>
 </body>
 
 </html>
