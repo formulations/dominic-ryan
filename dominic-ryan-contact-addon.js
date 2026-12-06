@@ -1909,7 +1909,7 @@
   // Keep normal Tab navigation in the form; Alt+F10 enters the toolbar.
   const formatButtons = Array.from(toolbar.querySelectorAll("button[data-format]"));
   formatButtons.forEach(button => { button.tabIndex = -1; });
-  editor.setAttribute("aria-keyshortcuts", "Alt+F10");
+  editor.setAttribute("aria-keyshortcuts", "Alt+F10 Meta+B Control+B Meta+I Control+I Meta+U Control+U Meta+K Control+K");
   let toolbarRange = null;
 
   function returnToEditor() {
@@ -3174,6 +3174,23 @@
 
       if (!modalOpen) {
         return;
+      }
+
+      // Use the same formatting actions as the toolbar, only in the editor.
+      if (!confirmationOpen && document.activeElement === editor &&
+          (event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey &&
+          !event.isComposing) {
+        const format = { b: "bold", i: "italic", u: "underline", k: "link" }[event.key.toLowerCase()];
+        if (typeof format === "string") {
+          event.preventDefault();
+          if (!event.repeat) {
+            const selection = window.getSelection();
+            toolbarRange = selection && selection.rangeCount && editor.contains(selection.getRangeAt(0).commonAncestorContainer)
+              ? selection.getRangeAt(0).cloneRange() : null;
+            formatButtons.find(button => button.dataset.format === format)?.click();
+          }
+          return;
+        }
       }
 
       if (event.altKey && event.key === "F10" && document.activeElement === editor && !confirmationOpen) {
