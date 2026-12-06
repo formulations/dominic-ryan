@@ -2593,10 +2593,24 @@ class="final-typewriter-ornament"
         <div class="formulations-feed-widget" data-no-swipe>
 
 
-          <script
-            src="https://elfsightcdn.com/platform.js"
-            async
-          ></script>
+          <script>
+          (() => {
+            const root = document.documentElement;
+            function loadFeed() {
+              if (root.classList.contains('dr-envelope-pending')) return;
+              observer.disconnect();
+              if (document.querySelector('script[src="https://elfsightcdn.com/platform.js"]')) return;
+              const script = document.createElement('script');
+              script.src = 'https://elfsightcdn.com/platform.js';
+              script.async = true;
+              document.head.appendChild(script);
+            }
+            const observer = new MutationObserver(loadFeed);
+            if (root.classList.contains('dr-envelope-pending')) {
+              observer.observe(root, {attributes:true, attributeFilter:['class']});
+            } else { loadFeed(); }
+          })();
+          </script>
 
 
           <div
@@ -3293,7 +3307,7 @@ function handleFinalScroll() {
     </script>
 
 <!-- CONTACT FORM ADDITION -->
-<script src="dominic-ryan-contact-addon.js" defer></script>
+<script src="/dominic-ryan-contact-home-collection.js" defer></script>
 
 <!-- BRANDED INTRODUCTION -->
 <script src="/dominic-ryan-intro.js?v=13"></script>
