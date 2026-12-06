@@ -1831,7 +1831,7 @@
         <p>
           Thank you for reaching out.
           Your message has been received,
-          and I look forward to reading it.
+          and I look forward to connecting with you.
         </p>
 
       </div>
