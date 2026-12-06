@@ -2292,7 +2292,7 @@ html.dr-envelope-pending .dr-memory-motion,body.dr-envelope-active .dr-memory-mo
 /* Ethereal passage: preserve V1 palette and perspective, no ceiling or sill. */
 .dr-memory-environment{background:#eee9e2;--dr-header-fade:150px}
 .dr-memory-environment::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(to bottom,var(--bg,#f2ede6) 0,var(--bg,#f2ede6) var(--dr-header-fade),rgba(242,237,230,.8) calc(var(--dr-header-fade) + 34px),rgba(242,237,230,0) calc(var(--dr-header-fade) + 165px))}
-.dr-memory-plane{top:53%;height:126vh;width:90vw;transform-style:flat;will-change:transform,opacity;animation:dr-passage 118.941420952s linear infinite;animation-delay:var(--phase);}
+.dr-memory-plane{top:53%;height:126vh;width:90vw;transform-style:flat;will-change:transform,opacity;animation:dr-passage 95.1531367616s linear infinite;animation-delay:var(--phase);}
 .dr-memory-surface{background:linear-gradient(125deg,#f5f1eb,#e6ded3);border:0;box-shadow:none;mask-image:linear-gradient(to bottom,transparent 0%,#000 18%,#000 59%,rgba(0,0,0,.5) 80%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 18%,#000 59%,rgba(0,0,0,.5) 80%,transparent 100%)}
 .dr-memory-portal{inset:5% 11% -36%;border:1px solid #b9a99455;border-bottom:0;border-top-left-radius:48% 27%;border-top-right-radius:48% 27%;box-shadow:0 0 0 9px #f7f2ea70,0 0 0 10px #b9a99424}
 .dr-memory-side{display:none}
@@ -2371,7 +2371,7 @@ html.dr-envelope-pending .dr-memory-motion,body.dr-envelope-active .dr-memory-mo
 
   <!-- BACKGROUND DR -->
 
-  <template id="dr-desktop-architecture"><div class="dr-memory-environment" aria-hidden="true"><div aria-hidden="true" class="dr-memory-space"><div class="dr-memory-floor"></div><div class="dr-memory-world"><div class="dr-memory-plane" style="--phase: -110.615527835s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -90.791946882s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -70.968384978s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -51.144813550s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -31.321242121s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -11.497670693s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div></div><div class="dr-memory-side l"></div><div class="dr-memory-side r"></div></div><div class="dr-memory-light"></div><div class="dr-memory-grain"></div></div></template>
+  <template id="dr-desktop-architecture"><div class="dr-memory-environment" aria-hidden="true"><div aria-hidden="true" class="dr-memory-space"><div class="dr-memory-floor"></div><div class="dr-memory-world"><div class="dr-memory-plane" style="--phase: -88.4924222680s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -72.6335575056s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -56.7747079824s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -40.9158508400s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -25.0569936968s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div><div class="dr-memory-plane" style="--phase: -9.1981365544s"><div class="dr-memory-surface"><div class="dr-memory-portal"></div></div></div></div><div class="dr-memory-side l"></div><div class="dr-memory-side r"></div></div><div class="dr-memory-light"></div><div class="dr-memory-grain"></div></div></template>
 
 
   <div class="site-shell">
@@ -3444,7 +3444,7 @@ template.after(env);
 const planes=Array.from(env.querySelectorAll('.dr-memory-plane'));
 const light=env.querySelector('.dr-memory-light');
 const nav=document.querySelector('.collection-navigation'),header=document.querySelector('.header');
-const duration=118.941420952, endpoint=duration/6*2*1000;
+const duration=95.1531367616, endpoint=duration/6*2*1000;
 let remaining=endpoint, started=0,timer=0,arrivalTimer=0,raf=0,settled=false,offscreen=false,still=false,monitorStart=0,last=0,frames=0,slow=0,badWindows=0;
 const anims=()=>planes.flatMap(p=>p.getAnimations?p.getAnimations().filter(a=>(a.animationName==='dr-passage'||a.animationName==='dr-passage-visibility')):[]);
 function stopMonitor(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;frames=slow=badWindows=0;monitorStart=0;}
@@ -3498,7 +3498,7 @@ fade();sync();
  .dr-memory-environment{background:radial-gradient(ellipse at 36% 34%,#faf7f1 0%,#eee8df 45%,#ded3c6 100%);}
  .dr-memory-plane{width:min(84vw,158vh);height:104vh;top:48%;}
  .dr-memory-surface{top:-60%;background:linear-gradient(112deg,#f4eee5 0%,#f9f6f0 29%,#eee7dc 64%,#e2d8cb 100%);border:0;box-shadow:inset 1px 0 #fff8,0 0 46px #79654b16;mask-image:linear-gradient(to bottom,transparent 0%,#000 30%,#000 71%,#000c 83%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 30%,#000 71%,#000c 83%,transparent 100%);}
- .dr-memory-portal{top:42.5%;left:10.5%;right:10.5%;bottom:-22%;border:1px solid #a38d748a;border-bottom:0;border-radius:50% 50% 0 0 / min(28.8vw,54.17vh) min(28.8vw,54.17vh) 0 0;background:radial-gradient(ellipse at 32% 18%,#fffdf756 0%,transparent 48%),linear-gradient(110deg,#cbb9a344,#fdfaf33d 24%,#f9f5ed10 65%,#bba68b35);box-shadow:0 0 0 5px #faf4eacb,0 0 0 6px #9d876b75,2px 3px 7px #79634b24,inset 8px 10px 24px #8e765d38,inset -3px 1px 10px #fffc;}
+ .dr-memory-portal{top:42.5%;left:10.5%;right:10.5%;bottom:-22%;border:1px solid #a38d748a;border-bottom:0;border-radius:50% 50% 0 0 / min(23.04vw,43.336vh) min(23.04vw,43.336vh) 0 0;background:radial-gradient(ellipse at 32% 18%,#fffdf756 0%,transparent 48%),linear-gradient(110deg,#cbb9a344,#fdfaf33d 24%,#f9f5ed10 65%,#bba68b35);box-shadow:0 0 0 5px #faf4eacb,0 0 0 6px #9d876b75,2px 3px 7px #79634b24,inset 8px 10px 24px #8e765d38,inset -3px 1px 10px #fffc;}
  .dr-memory-side{clip-path:none!important;width:18%;opacity:.54;background:linear-gradient(90deg,#c4b4a177 0%,#d9cdbd44 45%,transparent 100%);mask-image:linear-gradient(to bottom,transparent,#000 28%,#000 62%,transparent 97%);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 28%,#000 62%,transparent 97%);}
  .dr-memory-floor{clip-path:none!important;border:0;opacity:1;height:38%;background:radial-gradient(ellipse at 50% 100%,#cdbda737,transparent 72%);mask-image:none;-webkit-mask-image:none;}
  .dr-memory-light{background:linear-gradient(118deg,transparent 10%,#fffdf41c 20%,#fffdf46c 29%,#fffdf4a6 36%,#fffdf447 48%,transparent 65%);mix-blend-mode:screen;opacity:.88;}
@@ -3548,8 +3548,9 @@ fade();sync();
  .dr-memory-environment .dr-memory-plane:nth-child(even){display:none!important;}
  /* Move the crown upwards while keeping the jambs extended below the viewport. */
  .dr-memory-environment .dr-memory-portal{
-  top:calc(42.5% - var(--dr-desktop-crown-rise,0px));
-  bottom:-22%;
+  top:42.5%;
+  bottom:calc(-22% - 95vh);
+  transform:translateY(calc(0px - var(--dr-desktop-crown-rise,0px)));
  }
 }
 </style>
