@@ -158,11 +158,11 @@ body{font-family:"DR Avenir Next","Avenir Next",Arial,sans-serif}
   width:max-content;
   max-width:calc(100vw - 36px);
   padding:20px clamp(25px,4.3vw,64px) 18px;
-  background:rgba(251,248,242,.83);
+  background:rgba(255,254,251,.62);
   border:1px solid rgba(154,131,110,.28);
-  box-shadow:0 8px 30px rgba(83,65,48,.055);
-  -webkit-backdrop-filter:blur(9px);
-  backdrop-filter:blur(9px);
+  box-shadow:0 2px 6px rgba(83,65,48,.045),0 12px 32px rgba(83,65,48,.05),inset 0 0 0 1px rgba(255,255,255,.38);
+  -webkit-backdrop-filter:blur(9px) brightness(1.35);
+  backdrop-filter:blur(9px) brightness(1.35);
 }
 .entry-label span{display:block;line-height:1.2}
 .entry-label small{margin-top:11px;line-height:1.6}
@@ -1215,7 +1215,7 @@ if(
   updateButton();
   tryPlay();
 })();
-</script><button aria-label="Back to entrance" class="maison-back-to-top" id="maison-back-to-top" title="Back to entrance" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button><script>(()=>{'use strict';const back=document.getElementById('maison-back-to-top');if(!back)return;function update(){back.classList.toggle('is-visible',scrollY>500)}addEventListener('scroll',update,{passive:true});update();back.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));})();</script><script defer="" src="/dominic-ryan-contact-addon.js?v=20261206.4"></script><script>
+</script><button aria-label="Back to entrance" class="maison-back-to-top" id="maison-back-to-top" title="Back to entrance" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button><script>(()=>{'use strict';const back=document.getElementById('maison-back-to-top');if(!back)return;function update(){back.classList.toggle('is-visible',scrollY>500)}addEventListener('scroll',update,{passive:true});update();back.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));})();</script><script defer="" src="/dominic-ryan-contact-addon.js?v=20261206.5"></script><script>
 /* Clicking or keyboard-activating the doors follows the same scroll-driven opening. */
 (()=>{const doors=document.querySelector('.doors');const threshold=document.getElementById('threshold');if(!doors||!threshold)return;
 const enter=()=>{const destination=threshold.getBoundingClientRect().top+window.scrollY+Math.max(0,threshold.offsetHeight-window.innerHeight);window.scrollTo({top:destination,behavior:'smooth'});};
