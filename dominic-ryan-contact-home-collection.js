@@ -3489,30 +3489,38 @@
   // Preload verification when the form opens; obtain a fresh token on submit.
   const TURNSTILE_SITE_KEY = "0x4AAAAAAGjMj8SOlI5b0yDA";
   let turnstileLoading;
+  let turnstileLoadAttempt = 0;
 
   function loadTurnstile() {
-    if (window.turnstile && typeof window.turnstile.render === "function") {
-      return Promise.resolve(window.turnstile);
-    }
     if (turnstileLoading) return turnstileLoading;
     turnstileLoading = new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-      script.async = true;
-      const timer = setTimeout(() => fail(), 15000);
-      function fail() {
+      const callbackName = "drContactTurnstileLoaded" + (++turnstileLoadAttempt);
+      let settled = false;
+      const timer = setTimeout(fail, 15000);
+      function cleanup() {
         clearTimeout(timer);
+        delete window[callbackName];
+        script.onerror = null;
+      }
+      function fail() {
+        if (settled) return;
+        settled = true;
+        cleanup();
         script.remove();
         reject(new Error("Verification unavailable."));
       }
-      script.onerror = fail;
-      script.onload = () => {
-        if (!window.turnstile) return fail();
-        window.turnstile.ready(() => {
-          clearTimeout(timer);
-          resolve(window.turnstile);
-        });
+      window[callbackName] = () => {
+        if (settled) return;
+        const api = window.turnstile;
+        if (!api || typeof api.render !== "function") return fail();
+        settled = true;
+        cleanup();
+        resolve(api);
       };
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=" + callbackName;
+      script.async = true;
+      script.onerror = fail;
       document.head.appendChild(script);
     }).catch(error => {
       turnstileLoading = undefined;
@@ -3783,7 +3791,7 @@
 
   // Direct contact entry on Home and Collection only; preserve the mobile invitation.
   function openContactFragment() {
-    if (location.hash.toLowerCase() !== '#contact') return;
+    if (window.location.hash.toLowerCase() !== '#contact') return;
     if (document.documentElement.classList.contains('dr-envelope-pending')) return;
     openContact();
   }
