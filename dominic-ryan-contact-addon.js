@@ -1777,6 +1777,7 @@
 
           <!-- FOOTER -->
 
+          <p class="dr-contact-privacy-notice">Information submitted through this form is handled as described in the <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>. Please do not include unnecessary sensitive information.</p>
           <div class="dr-contact-footer">
 
             <img
