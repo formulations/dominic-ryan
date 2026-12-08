@@ -923,6 +923,7 @@ html{scroll-behavior:smooth!important}
 #identity .identity-portrait:not(.sculptural-entered) .maison-approved-light,#identity .identity-portrait:not(.sculptural-entered) .maison-approved-presence{animation-play-state:paused}
 #identity .identity-portrait .maison-approved-field .identity-monogram{width:48%;max-width:none;max-height:none;height:auto;left:3.9772727273%;}
 </style>
+<link rel="stylesheet" href="/legal.css?v=20261208">
 </head><body><div class="progress"></div><header class="header">
       <div class="brand">
         <div class="brand-mark"><a href="/" aria-label="Return to Dominic Ryan homepage"><img src="/dr-reveals.gif" alt="DR"></a></div>
@@ -1040,7 +1041,8 @@ html{scroll-behavior:smooth!important}
 
     </div>
 
-  </nav>
+  <div class="dr-footer-nav-group dr-footer-nav-legal"><a href="/privacy">PRIVACY POLICY</a><a href="/terms">TERMS OF USE</a></div>
+</nav>
 
 
   <!-- RETURN TO ENTRANCE -->
@@ -1215,7 +1217,7 @@ if(
   updateButton();
   tryPlay();
 })();
-</script><button aria-label="Back to entrance" class="maison-back-to-top" id="maison-back-to-top" title="Back to entrance" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button><script>(()=>{'use strict';const back=document.getElementById('maison-back-to-top');if(!back)return;function update(){back.classList.toggle('is-visible',scrollY>500)}addEventListener('scroll',update,{passive:true});update();back.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));})();</script><script defer="" src="/dominic-ryan-contact-addon.js?v=20261206.5"></script><script>
+</script><button aria-label="Back to entrance" class="maison-back-to-top" id="maison-back-to-top" title="Back to entrance" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button><script>(()=>{'use strict';const back=document.getElementById('maison-back-to-top');if(!back)return;function update(){back.classList.toggle('is-visible',scrollY>500)}addEventListener('scroll',update,{passive:true});update();back.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));})();</script><script defer="" src="/dominic-ryan-contact-addon.js?v=20261208.1"></script><script>
 /* Clicking or keyboard-activating the doors follows the same scroll-driven opening. */
 (()=>{const doors=document.querySelector('.doors');const threshold=document.getElementById('threshold');if(!doors||!threshold)return;
 const enter=()=>{const destination=threshold.getBoundingClientRect().top+window.scrollY+Math.max(0,threshold.offsetHeight-window.innerHeight);window.scrollTo({top:destination,behavior:'smooth'});};
