@@ -2360,6 +2360,8 @@
   }
 
   let contactFullHeight = 0;
+  let contactViewportTimer = null;
+  let contactCommittedViewport = null;
   function syncContactViewport() {
 
     if (!isMobileContact()) {
@@ -2385,34 +2387,28 @@
     }
 
     const viewport = window.visualViewport;
-    const width = viewport ? viewport.width : window.innerWidth;
-    const height = viewport ? viewport.height : window.innerHeight;
-    const offsetTop = viewport ? viewport.offsetTop : 0;
-    const offsetLeft = viewport ? viewport.offsetLeft : 0;
+    const width = Math.round(viewport ? viewport.width : window.innerWidth);
+    const height = Math.round(viewport ? viewport.height : window.innerHeight);
     const activeField = getActiveContactField();
     contactFullHeight = Math.max(contactFullHeight, height);
-    overlay.classList.toggle("is-keyboard-open", contactFullHeight - height > 100 && (!!activeField || overlay.classList.contains("is-keyboard-open")));
-
-    overlay.style.setProperty(
-      "--dr-viewport-top",
-      `${offsetTop}px`
-    );
-
-    overlay.style.setProperty(
-      "--dr-viewport-left",
-      `${offsetLeft}px`
-    );
-
-    overlay.style.setProperty(
-      "--dr-viewport-width",
-      `${width}px`
-    );
-
-    overlay.style.setProperty(
-      "--dr-viewport-height",
-      `${height}px`
-    );
-
+    const wasOpen = overlay.classList.contains("is-keyboard-open");
+    const keyboardOpen = contactFullHeight - height > (wasOpen ? 65 : 100)
+      && (!!activeField || wasOpen);
+    const previous = contactCommittedViewport;
+    // Ignore native caret-pan and tiny viewport fluctuations during composition.
+    if (previous && previous.keyboardOpen === keyboardOpen && keyboardOpen
+      && Math.abs(previous.width - width) < 3 && Math.abs(previous.height - height) < 16) return;
+    const offsetTop = Math.round(viewport ? viewport.offsetTop : 0);
+    const offsetLeft = Math.round(viewport ? viewport.offsetLeft : 0);
+    const next = { width, height, offsetTop, offsetLeft, keyboardOpen };
+    if (previous && Object.keys(next).every(key => next[key] === previous[key])) return;
+    contactCommittedViewport = next;
+    overlay.classList.toggle("is-keyboard-open", keyboardOpen);
+    overlay.style.setProperty("--dr-viewport-top", `${offsetTop}px`);
+    overlay.style.setProperty("--dr-viewport-left", `${offsetLeft}px`);
+    overlay.style.setProperty("--dr-viewport-width", `${width}px`);
+    overlay.style.setProperty("--dr-viewport-height", `${height}px`);
+    return true;
   }
 
   /* =========================================================
@@ -2464,28 +2460,31 @@
   }
 
   function handleContactViewportChange() {
-    if (!modalOpen) return;
-    syncContactViewport();
-    fitContactEditor();
+    if (!modalOpen || !isMobileContact()) return;
+    clearTimeout(contactViewportTimer);
+    // Commit only after the keyboard animation / viewport resize settles.
+    contactViewportTimer = window.setTimeout(() => {
+      contactViewportTimer = null;
+      if (!modalOpen) return;
+      if (syncContactViewport()) fitContactEditor();
+    }, 180);
   }
 
   if (window.visualViewport) {
     window.visualViewport.addEventListener("resize", handleContactViewportChange);
-    window.visualViewport.addEventListener("scroll", handleContactViewportChange);
+    // Do not reposition the modal in response to native caret scrolling.
   }
   window.addEventListener("resize", handleContactViewportChange);
   window.addEventListener("orientationchange", () => {
     contactFullHeight = 0;
+    contactCommittedViewport = null;
     handleContactViewportChange();
   });
   dialog.addEventListener("focusin", event => {
     if (!event.target.matches("input, [contenteditable='true']") || confirmationOpen) return;
     handleContactViewportChange();
-    [120, 420].forEach(delay => window.setTimeout(handleContactViewportChange, delay));
   });
-  dialog.addEventListener("focusout", () => {
-    [0, 120, 360].forEach(delay => window.setTimeout(handleContactViewportChange, delay));
-  });
+  dialog.addEventListener("focusout", handleContactViewportChange);
 
   /* =========================================================
      PAGE SCROLL LOCK
@@ -2618,7 +2617,12 @@
     }
 
     modalOpen = true;
+    clearTimeout(contactViewportTimer);
+    contactViewportTimer = null;
     contactFullHeight = 0;
+    contactCommittedViewport = null;
+    overlay.classList.remove("is-keyboard-open");
+    overlay.style.removeProperty("--dr-editor-height");
     // Warm the API without issuing or consuming a token.
     loadTurnstile().catch(() => {});
 
@@ -2643,7 +2647,7 @@
 
     lockBackgroundScroll();
 
-    syncContactViewport();
+    if (syncContactViewport()) fitContactEditor();
 
     overlay.setAttribute(
       "aria-hidden",
@@ -2750,7 +2754,7 @@
 
     getContactScrollPanel().scrollTop = 0;
 
-    syncContactViewport();
+    if (syncContactViewport()) fitContactEditor();
 
     keepWritingButton.focus({
       preventScroll: true
@@ -2790,7 +2794,7 @@
     getContactScrollPanel().scrollTop =
       previousDialogScroll;
 
-    syncContactViewport();
+    if (syncContactViewport()) fitContactEditor();
 
     /*
       Return focus to the previous field.
@@ -3755,7 +3759,7 @@
 
         getContactScrollPanel().scrollTop = 0;
 
-        syncContactViewport();
+        if (syncContactViewport()) fitContactEditor();
 
       }
 
