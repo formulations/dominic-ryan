@@ -24,6 +24,12 @@
 
   const CONTACT_URL = "https://dr-contact.dominic-ryan.workers.dev/";
 
+
+  // Enable only after Apple approval and verification of approved artwork.
+  const APPLE_MESSAGES_ENABLED = true;
+  const appleMessagesDevice = /iPhone|iPad|iPod|Macintosh|Mac OS X/i.test(navigator.userAgent || '') || /^(Mac|iPhone|iPad|iPod)/i.test(navigator.platform || '');
+  const showAppleMessages = APPLE_MESSAGES_ENABLED && appleMessagesDevice && !/Android|Windows Phone/i.test(navigator.userAgent || '');
+
   /* Prevent duplicate initialization. */
 
   if (document.getElementById("dr-contact-overlay")) {
@@ -81,6 +87,23 @@
      ========================================================= */
 
   const styles = `
+
+    /* APPLE MESSAGES — staged correspondence option */
+    @font-face { font-family: "DR Correspondence Didot"; src: url('/DidotBold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+    .dr-amb-module { margin: -7px 0 13px; }
+    .dr-amb-card { display:flex; align-items:center; gap:12px; width:90%; box-sizing:border-box; margin-inline:auto; padding:12px 14px; background:#f1ece4; border:1px solid #d4c9bd; border-radius:8px; }
+    .dr-amb-icon { width:42px; height:42px; flex:none; display:block; }
+    .dr-amb-identity { flex:1; min-width:0; }
+    .dr-amb-wordmark { font-family:"DR Correspondence Didot",Didot,"Bodoni 72",Georgia,serif; font-weight:700; font-size:17px; letter-spacing:.055em; line-height:1.2; color:#81786e; }
+    .dr-amb-heart { color:#9d8873; font-family:Georgia,serif; font-size:.8em; margin-left:.24em; }
+    .dr-amb-description { font:11px/1.4 -apple-system,BlinkMacSystemFont,"Avenir Next",Arial,sans-serif; color:#756c62; margin-top:4px; }
+    .dr-amb-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 13px; border-radius:8px; background:#111; color:#fff !important; text-decoration:none !important; white-space:nowrap; font:600 13px/1 -apple-system,BlinkMacSystemFont,Arial,sans-serif; }
+    .dr-amb-button svg { width:17px; height:20px; flex:none; }
+    .dr-amb-button:focus-visible { outline:2px solid #9d8873; outline-offset:3px; }
+    .dr-amb-or { display:flex; align-items:center; gap:12px; margin:12px 0; font:10px/1.2 "Avenir Next",Arial,sans-serif; letter-spacing:.18em; color:#81786e; }
+    .dr-amb-or::before,.dr-amb-or::after { content:""; flex:1; height:1px; background:#d0c6bc; }
+    @media(max-width:520px) { .dr-amb-card { width:96%; flex-wrap:wrap; gap:10px; padding:12px; } .dr-amb-wordmark { font-size:16px; } .dr-amb-button { width:100%; box-sizing:border-box; } .dr-amb-icon { width:38px; height:38px; } .dr-amb-module { margin-top:0; } }
+
 
     /* =====================================================
        HEADER
@@ -1458,6 +1481,79 @@
 
     }
 
+
+    /* Unified correspondence composition window */
+    .dr-contact-dialog { --dr-compose-taupe: #8b786b; min-height:0; max-height:min(920px,calc(100vh - 48px)); max-height:min(920px,calc(100dvh - 48px)); }
+    .dr-contact-submit { background:var(--dr-compose-taupe); }
+    .dr-amb-module { margin:0 0 14px; }
+    .dr-amb-card { width:90%; padding:10px 12px; }
+    .dr-amb-or { margin:14px 0 0; }
+    .dr-compose-window { box-sizing:border-box; width:100%; border:1px solid #d0c6bc; border-radius:6px; overflow:hidden; background:rgba(255,255,255,.18); }
+    .dr-compose-heading { display:flex; align-items:center; gap:10px; padding:9px 15px; min-height:38px; box-sizing:border-box; background:var(--dr-compose-taupe); color:#fffaf5; font:500 10px/1.4 "DR Avenir Next","Avenir Next",Arial,sans-serif; letter-spacing:.15em; }
+    .dr-compose-heading svg { flex:none; width:24px; height:24px; }
+    .dr-compose-window .dr-contact-field { height:49px; margin:0; border:0; border-radius:0; border-bottom:1px solid #ded7d0; box-sizing:border-box; background:transparent; }
+    .dr-compose-window .dr-contact-field:focus-within { box-shadow:inset 3px 0 #8b786b; background:rgba(157,136,115,.045); }
+    .dr-compose-window .dr-contact-editor { border:0; border-radius:0; background:transparent; }
+    .dr-compose-window .dr-contact-editor:focus-within { box-shadow:inset 0 0 0 1px #8b786b; }
+    .dr-compose-window .dr-contact-toolbar { min-height:40px; padding:3px 10px; box-sizing:border-box; }
+    .dr-compose-window .dr-contact-message-wrap { min-height:clamp(116px,21dvh,205px); padding:14px 17px; }
+    .dr-compose-window .dr-contact-message { min-height:clamp(86px,calc(21dvh - 30px),175px); }
+    .dr-contact-footer { margin-top:18px; }
+    .dr-contact-status:empty { min-height:0; margin:0; }
+    @media(min-width:761px) and (max-height:850px) {
+      .dr-contact-dialog { padding-top:27px; padding-bottom:20px; max-height:calc(100dvh - 28px); }
+      .dr-contact-intro { margin-bottom:18px; }
+      .dr-compose-window .dr-contact-message-wrap { min-height:clamp(96px,17dvh,140px); }
+      .dr-compose-window .dr-contact-message { min-height:clamp(66px,calc(17dvh - 30px),110px); }
+      .dr-compose-window .dr-contact-field { height:44px; }
+      .dr-contact-footer { margin-top:14px; }
+    }
+    @media(max-width:760px) {
+      .dr-contact-overlay { padding: max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)); }
+      .dr-contact-dialog { max-height:100%; padding:29px 17px 17px; scroll-padding-bottom:24px; }
+      .dr-contact-close { top:9px; right:10px; }
+      .dr-contact-eyebrow { margin-bottom:7px; }
+      .dr-contact-title { margin-bottom:7px; }
+      .dr-contact-intro { font-size:14px; line-height:1.4; margin-bottom:17px; }
+      .dr-amb-card { width:96%; gap:8px; padding:9px 10px; flex-wrap:wrap; }
+      .dr-amb-icon { width:36px; height:36px; }
+      .dr-amb-wordmark { font-size:15px; }
+      .dr-amb-description { margin-top:2px; font-size:11px; }
+      .dr-amb-button { width:auto; flex:none; min-height:44px; padding:0 10px; font-size:12px; }
+      .dr-amb-or { margin-top:12px; }
+      .dr-amb-module { margin-bottom:12px; }
+      .dr-compose-heading { min-height:36px; padding:6px 12px; font-size:10px; }
+      .dr-compose-window .dr-contact-field { height:45px; }
+      .dr-compose-window .dr-contact-field-icon { flex-basis:43px; }
+      .dr-compose-window .dr-contact-toolbar { padding:2px 5px; }
+      .dr-compose-window .dr-contact-message-wrap { min-height:clamp(95px,17dvh,150px); padding:12px; gap:10px; }
+      .dr-compose-window .dr-contact-message { min-height:clamp(70px,calc(17dvh - 24px),126px); }
+      .dr-contact-footer { margin-top:13px; }
+      .dr-contact-monogram { width:49px; }
+      .dr-contact-submit { min-height:44px; }
+    }
+    @media(max-width:420px) { .dr-amb-card { display:grid; grid-template-columns:36px minmax(0,1fr); } .dr-amb-button { grid-column:1/-1; width:100%; } }
+    @media(max-width:760px) and (max-height:740px) { .dr-contact-dialog { padding-top:24px; } .dr-contact-intro { margin-bottom:12px; } .dr-amb-card { padding:7px 9px; gap:5px 8px; } .dr-amb-module { margin-bottom:9px; } .dr-amb-or { margin-top:9px; } .dr-compose-window .dr-contact-message-wrap { min-height:94px; } .dr-compose-window .dr-contact-message { min-height:70px; } }
+
+
+    /* Final correspondence spacing and elevation */
+    .dr-amb-card { box-shadow:0 2px 4px rgba(81,70,62,.05),0 8px 20px rgba(81,70,62,.08); }
+    .dr-amb-module { margin:0 0 15px; }
+    .dr-amb-or { width:100%; margin:15px 0 0; }
+    .dr-contact-dialog:has(.dr-amb-module) .dr-contact-intro { margin-bottom:22px; }
+    @media(max-width:760px) {
+      .dr-contact-dialog:has(.dr-amb-module) .dr-contact-intro { margin-bottom:18px; }
+      .dr-amb-module { margin-bottom:12px; }
+      .dr-amb-or { margin-top:12px; }
+      .dr-contact-dialog { min-height:0; overflow-y:auto; }
+      .dr-amb-button { box-sizing:border-box; }
+    }
+    @media(max-height:740px) {
+      .dr-contact-dialog:has(.dr-amb-module) .dr-contact-intro { margin-bottom:12px; }
+      .dr-amb-module { margin-bottom:9px; }
+      .dr-amb-or { margin-top:9px; }
+    }
+
   `;
 
   const styleElement =
@@ -1583,11 +1679,26 @@
           or simply a message to share — I’d love to hear from you.
         </p>
 
+
+        ${showAppleMessages ? `
+        <div class="dr-amb-module">
+          <div class="dr-amb-card">
+            <!-- Illustrative artwork for private preview; replace with approved Apple assets before activation. -->
+            <svg class="dr-amb-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dr-amb-green" x2="0" y2="1"><stop stop-color="#65f477"/><stop offset="1" stop-color="#19bf37"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#dr-amb-green)"/><path fill="#fff" d="M24 9C14 9 7 15 7 23c0 5 3 9 8 12l-2 5 9-4h2c10 0 17-6 17-13S34 9 24 9Z"/></svg>
+            <div class="dr-amb-identity"><div class="dr-amb-wordmark">DOMINIC RYAN<span class="dr-amb-heart" aria-hidden="true">❧</span></div><div class="dr-amb-description">Apple Messages for Business</div></div>
+            <a class="dr-amb-button" href="/message/" aria-label="Open Messages to contact DOMINIC RYAN"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M17.05 12.54c.03 3.15 2.76 4.2 2.79 4.21-.02.07-.44 1.5-1.45 2.97-.87 1.27-1.78 2.54-3.2 2.57-1.4.03-1.85-.83-3.45-.83-1.59 0-2.09.8-3.42.86-1.37.05-2.42-1.38-3.3-2.65C3.22 17.08 1.84 12.2 3.7 9c.92-1.59 2.56-2.6 4.34-2.63 1.35-.03 2.63.91 3.45.91.82 0 2.36-1.13 3.98-.97.68.03 2.58.27 3.8 2.05-.1.06-2.27 1.32-2.24 4.18zM14.42 4.6c.73-.88 1.22-2.1 1.09-3.32-1.05.04-2.32.7-3.08 1.58-.68.78-1.28 2.03-1.12 3.23 1.17.09 2.38-.6 3.11-1.49z"/></svg>Open Messages</a>
+          </div>
+          <div class="dr-amb-or">OR</div>
+        </div>` : ""}
+
         <form
           id="dr-contact-form"
           autocomplete="off"
           novalidate
         >
+
+          <div class="dr-compose-window" role="group" aria-labelledby="dr-compose-title">
+            <div class="dr-compose-heading" id="dr-compose-title"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 28C11 19 18 12 28 3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><path d="M10 21C7 15 12 7 28 3c-2 8-6 16-15 19l-3-1Z" fill="currentColor"/><path d="M11 21L26 5M14 17l-2-5m5 2-1-6m4 3 1-5m-7 12 6-1m-3-3 7-2" stroke="#8b786b" stroke-width="1.1" stroke-linecap="round"/><path d="M5 28l4-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>WRITTEN CORRESPONDENCE</span></div>
 
           <!-- NAME -->
 
@@ -1603,8 +1714,8 @@
             <input
               name="name"
               type="text"
-              placeholder="Your name"
-              aria-label="Your name"
+              placeholder="Name"
+              aria-label="Name"
               autocomplete="off"
               required
               maxlength="100"
@@ -1626,8 +1737,8 @@
             <input
               name="email"
               type="email"
-              placeholder="Your email"
-              aria-label="Your email"
+              placeholder="Email"
+              aria-label="Email"
               autocomplete="off"
               required
               maxlength="254"
@@ -1658,10 +1769,7 @@
 
           </label>
 
-          <div
-            class="dr-contact-divider"
-            aria-hidden="true"
-          ></div>
+
 
           <!-- MESSAGE EDITOR -->
 
@@ -1775,9 +1883,10 @@
 
           </div>
 
+          </div><!-- /.dr-compose-window -->
+
           <!-- FOOTER -->
 
-          <p class="dr-contact-privacy-notice">Information submitted through this form is handled as described in the <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>. Please do not include unnecessary sensitive information.</p>
           <div class="dr-contact-footer">
 
             <img
