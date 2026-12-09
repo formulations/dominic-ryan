@@ -55,6 +55,15 @@
 
   <meta charset="UTF-8">
 
+  <!-- Architectural scene is absent throughout the first-visit envelope sequence. -->
+  <style id="dr-envelope-architecture-gate">
+    html.dr-envelope-pending .dr-mobile-memory,
+    body.dr-envelope-active .dr-mobile-memory,
+    html.dr-envelope-pending .dr-memory-environment,
+    body.dr-envelope-active .dr-memory-environment {
+      display: none !important;
+    }
+  </style>
   <!-- Homepage arrival and one-time mobile envelope controls. -->
   <script>
     (() => {
@@ -3309,7 +3318,7 @@ function handleFinalScroll() {
     </script>
 
 <!-- CONTACT FORM ADDITION -->
-<script src="/dominic-ryan-contact-home-collection.js?v=20261208.1" defer></script>
+<script src="/dominic-ryan-contact-home-collection.js?v=20261209.2" defer></script>
 
 <!-- BRANDED INTRODUCTION -->
 <script src="/dominic-ryan-intro.js?v=14"></script>
@@ -3335,10 +3344,11 @@ function handleFinalScroll() {
 
 <script>
   if (window.drReturningVisitor || !window.matchMedia("(max-width: 760px)").matches) {
+    document.documentElement.classList.remove("dr-envelope-pending");
     document.querySelector(".paper")?.classList.add("mobile-paper-visible", "dr-letter-revealed");
   } else {
     const envelope = document.createElement("script");
-    envelope.src = "/dr-envelope-mobile.js?v=201";
+    envelope.src = "/dr-envelope-mobile.js?v=202";
     envelope.onerror = () => {
       document.documentElement.classList.remove("dr-envelope-pending");
       document.querySelector(".paper")?.classList.add("mobile-paper-visible", "dr-letter-revealed");
@@ -3415,8 +3425,7 @@ function handleFinalScroll() {
 .dr-memory-light{will-change:auto}
 .dr-memory-environment.dr-running .dr-memory-plane{will-change:transform,opacity}
 .dr-memory-environment.dr-running .dr-memory-light{will-change:transform}
-.dr-memory-environment.dr-settled .dr-memory-plane,.dr-memory-environment.dr-still .dr-memory-plane{animation-play-state:paused!important;will-change:auto!important}
-.dr-memory-environment.dr-still .dr-memory-light{animation-play-state:paused!important;will-change:auto!important}
+.dr-memory-environment.dr-settled .dr-memory-plane{animation-play-state:paused!important;will-change:auto!important}
 
 .dr-memory-environment.dr-offscreen .dr-memory-plane,.dr-memory-environment.dr-offscreen .dr-memory-light{animation-play-state:paused!important;will-change:auto!important}
 
@@ -3471,31 +3480,17 @@ const planes=Array.from(env.querySelectorAll('.dr-memory-plane'));
 const light=env.querySelector('.dr-memory-light');
 const nav=document.querySelector('.collection-navigation'),header=document.querySelector('.header');
 const duration=95.1531367616, endpoint=duration/6*2*1000;
-let remaining=endpoint, started=0,timer=0,arrivalTimer=0,raf=0,settled=false,offscreen=false,still=false,monitorStart=0,last=0,frames=0,slow=0,badWindows=0;
+let remaining=endpoint, started=0,timer=0,arrivalTimer=0,settled=false,offscreen=false;
 const anims=()=>planes.flatMap(p=>p.getAnimations?p.getAnimations().filter(a=>(a.animationName==='dr-passage'||a.animationName==='dr-passage-visibility')):[]);
-function stopMonitor(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;frames=slow=badWindows=0;monitorStart=0;}
-function finish(staticMode=false){
- if(timer)clearTimeout(timer);timer=0;if(arrivalTimer)clearTimeout(arrivalTimer);arrivalTimer=0;settled=true;still=still||staticMode;stopMonitor();
+function finish(){
+ if(timer)clearTimeout(timer);timer=0;if(arrivalTimer)clearTimeout(arrivalTimer);arrivalTimer=0;settled=true;
  env.classList.remove('dr-running');
  // Use the exact same approved resting phase, not a substitute illustration.
- env.classList.add('dr-arriving','dr-settled');if(still)env.classList.add('dr-still');
+ env.classList.add('dr-arriving','dr-settled');
  for(const a of anims()){a.pause();a.currentTime=endpoint;}
  // CSS fallback for older engines without the Web Animations API.
  if(!planes[0]?.getAnimations)for(const p of planes){const phase=parseFloat(p.style.getPropertyValue('--phase'))||0;p.style.animationDelay=(phase-endpoint/1000)+'s';}
  
-}
-function sample(t){
- if(settled||!desktop.matches||document.hidden||offscreen){stopMonitor();return;}
- if(!monitorStart)monitorStart=t;
- if(last){const delta=t-last;frames++;if(delta>42)slow++;}
- last=t;
- if(t-monitorStart>=2200){
-  const bad=frames>0&&(slow/frames>.30||frames/(t-monitorStart)*1000<23);
-  badWindows=bad?badWindows+1:0;
-  frames=slow=0;monitorStart=t;
-  if(badWindows>=2){finish(true);return;}
- }
- raf=requestAnimationFrame(sample);
 }
 function sync(){
  const inactive=!desktop.matches||document.hidden||offscreen;
@@ -3503,8 +3498,7 @@ function sync(){
  env.classList.toggle('dr-offscreen',offscreen);
  if(arrivalTimer){clearTimeout(arrivalTimer);arrivalTimer=0;}
  if(timer){clearTimeout(timer);timer=0;remaining=Math.max(0,remaining-(performance.now()-started));}
- stopMonitor();
- if(!inactive&&!settled){env.classList.add('dr-running');started=performance.now();timer=setTimeout(()=>finish(false),remaining);arrivalTimer=setTimeout(()=>env.classList.add('dr-arriving'),Math.max(0,remaining-1400));raf=requestAnimationFrame(sample);}
+ if(!inactive&&!settled){env.classList.add('dr-running');started=performance.now();timer=setTimeout(finish,remaining);arrivalTimer=setTimeout(()=>env.classList.add('dr-arriving'),Math.max(0,remaining-1400));}
  else env.classList.remove('dr-running');
 }
 function fade(){const el=nav||header;if(!el)return;let y=0,n=el;while(n){y+=n.offsetTop||0;n=n.offsetParent;}env.style.setProperty('--dr-header-fade',Math.round(y+el.offsetHeight+5)+'px');}
@@ -3618,7 +3612,7 @@ fade();sync();
  const queue=()=>{if(mobile.matches&&!frame)frame=requestAnimationFrame(paint);};
  const measure=()=>{const h=window.innerHeight;fadeStart=h*.12;fadeEnd=h*.85;align();queue();};
  if('ResizeObserver'in window){const ro=new ResizeObserver(align);if(nav)ro.observe(nav);if(header)ro.observe(header);}
- const envelope=()=>{covered=document.documentElement.classList.contains('dr-envelope-pending')||document.body.classList.contains('dr-envelope-active');sync();};
+ const envelope=()=>{const next=document.documentElement.classList.contains('dr-envelope-pending')||document.body.classList.contains('dr-envelope-active');const changed=covered!==next;covered=next;sync();if(changed&&!covered)measure();};
  const mo=new MutationObserver(envelope);mo.observe(document.documentElement,{attributes:true,attributeFilter:['class']});mo.observe(document.body,{attributes:true,attributeFilter:['class']});
  window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',measure,{passive:true});window.addEventListener('pageshow',measure);window.addEventListener('load',measure);mobile.addEventListener('change',measure);document.addEventListener('visibilitychange',sync);if(document.fonts)document.fonts.ready.then(align);envelope();measure();
 })();

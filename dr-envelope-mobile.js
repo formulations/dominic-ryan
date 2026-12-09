@@ -16,7 +16,7 @@
    09. Smooth transition to the complete original letter
    10. No automatic page scrolling during opening
    11. Original website restored after opening
-   12. Envelope reappears on every refresh
+   12. Homepage controls one-time visitor eligibility
    13. Desktop unaffected
 
    ========================================================= */
@@ -33,6 +33,8 @@
   );
 
   if (!mobileQuery.matches) {
+    document.documentElement.classList.remove("dr-envelope-pending");
+    document.querySelector(".paper")?.classList.add("mobile-paper-visible", "dr-letter-revealed");
     return;
   }
 
