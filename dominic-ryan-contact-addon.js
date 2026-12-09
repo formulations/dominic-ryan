@@ -1604,19 +1604,6 @@
       .dr-compose-heading { font-size:9.5px; letter-spacing:.13em; }
       .dr-compose-window .dr-contact-field input, .dr-compose-window .dr-contact-message { font-size:16px !important; }
     }
-    /* Older-browser fallback; modern browsers use actual container width below. */
-    @media(max-width:390px) {
-      .dr-amb-brand { flex:1 0 100%; justify-content:center; }
-      .dr-amb-button { width:70%; min-width:min(150px,100%); }
-    }
-    @supports (container-type:inline-size) {
-      .dr-amb-brand { flex:1 1 176px; justify-content:flex-start; }
-      .dr-amb-button { width:auto; min-width:0; }
-      @container (max-width:350px) {
-        .dr-amb-brand { flex:1 0 100%; justify-content:center; }
-        .dr-amb-button { width:70%; min-width:min(150px,100%); }
-      }
-    }
     @media(max-height:740px) {
       .dr-amb-or { margin-top:11px; }
       .dr-amb-module { margin-bottom:11px; }
@@ -1643,6 +1630,57 @@
       .dr-contact-dialog .dr-contact-intro { font-size:13px; line-height:1.5; }
       .dr-contact-dialog .dr-compose-window .dr-contact-field input,
       .dr-contact-dialog .dr-compose-window .dr-contact-message { font-size:16px !important; }
+    }
+
+    /* Cross-engine normalization: scoped to correspondence, never the rest of the site. */
+    @font-face { font-family:"DR Contact Avenir"; src:url('/AvenirNext-Regular.woff2') format('woff2'); font-style:normal; font-weight:400; font-display:swap; }
+    @font-face { font-family:"DR Contact Didot"; src:url('/Didot.woff2') format('woff2'); font-style:normal; font-weight:400; font-display:swap; }
+    .dr-contact-overlay, .dr-contact-overlay * { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+    .dr-contact-dialog .dr-contact-title { font-family:"DR Contact Didot",Didot,Georgia,serif; }
+    .dr-contact-dialog .dr-contact-eyebrow,
+    .dr-contact-dialog .dr-compose-heading,
+    .dr-contact-dialog .dr-contact-field input,
+    .dr-contact-dialog .dr-contact-message,
+    .dr-contact-dialog .dr-contact-submit,
+    .dr-contact-dialog .dr-amb-or { font-family:"DR Contact Avenir","Avenir Next",Arial,sans-serif; }
+    .dr-contact-dialog .dr-compose-window .dr-contact-field input,
+    .dr-contact-dialog .dr-compose-window .dr-contact-message { font-size:16px !important; line-height:1.45; font-weight:400; letter-spacing:normal; }
+    .dr-contact-dialog .dr-compose-window .dr-contact-field input::placeholder,
+    .dr-contact-dialog .dr-compose-window .dr-contact-message:empty::before { font-family:inherit; font-size:14px !important; line-height:1.45; font-weight:400; font-style:normal; letter-spacing:normal; color:#8e8983 !important; -webkit-text-fill-color:#8e8983 !important; opacity:1; }
+    .dr-contact-dialog .dr-compose-window .dr-contact-pencil svg { width:18px; height:18px; opacity:.78; }
+    /* One deterministic layout; no implicit flex wrap before the breakpoint. */
+    .dr-contact-dialog .dr-amb-module { container-name:dr-correspondence; container-type:inline-size; }
+    .dr-contact-dialog .dr-amb-card { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:9px 12px; }
+    .dr-contact-dialog .dr-amb-brand { min-width:0; justify-content:flex-start; }
+    .dr-contact-dialog .dr-amb-identity { min-width:0; }
+    .dr-contact-dialog .dr-amb-button { width:auto; min-width:0; max-width:100%; justify-self:end; min-height:44px; }
+    .dr-contact-dialog .dr-amb-wordmark { white-space:normal; overflow-wrap:normal; }
+    @media(max-width:440px) {
+      .dr-contact-dialog .dr-amb-card { grid-template-columns:minmax(0,1fr); }
+      .dr-contact-dialog .dr-amb-brand { justify-content:center; }
+      .dr-contact-dialog .dr-amb-button { width:70%; min-width:min(150px,100%); justify-self:center; }
+    }
+    @supports (container-type:inline-size) {
+      .dr-contact-dialog .dr-amb-card { grid-template-columns:minmax(0,1fr) auto; }
+      .dr-contact-dialog .dr-amb-brand { justify-content:flex-start; }
+      .dr-contact-dialog .dr-amb-button { width:auto; min-width:0; justify-self:end; }
+      @container dr-correspondence (max-width:400px) {
+        .dr-contact-dialog .dr-amb-card { grid-template-columns:minmax(0,1fr); }
+        .dr-contact-dialog .dr-amb-brand { justify-content:center; }
+        .dr-contact-dialog .dr-amb-button { width:70%; min-width:min(150px,100%); justify-self:center; }
+      }
+    }
+    @media(max-width:760px) {
+      .dr-contact-dialog .dr-contact-title { font-size:clamp(30px,8vw,39px); line-height:1.12; }
+      .dr-contact-dialog .dr-contact-intro { font-size:13px; line-height:1.5; }
+      .dr-contact-dialog .dr-compose-window .dr-contact-field { height:44px; }
+      .dr-contact-dialog .dr-compose-heading { font-size:9px; }
+      .dr-contact-dialog .dr-contact-footer { margin-bottom:2px; }
+      .dr-contact-dialog { padding-bottom:17px; }
+    }
+    @media(max-width:760px) and (max-height:740px) {
+      .dr-contact-dialog .dr-compose-window .dr-contact-message-wrap { min-height:90px; }
+      .dr-contact-dialog .dr-compose-window .dr-contact-message { min-height:64px; }
     }
 
   `;
