@@ -1709,9 +1709,22 @@
       .dr-contact-dialog .dr-compose-window .dr-contact-field input:focus,
       .dr-contact-dialog .dr-compose-window .dr-contact-message,
       .dr-contact-dialog .dr-compose-window .dr-contact-message:focus { font-size:16px !important; }
-      .dr-contact-overlay.is-keyboard-open .dr-contact-scroll { padding-top:12px; scroll-padding:12px 0 12px; overflow-anchor:none; }
-      .dr-contact-overlay.is-keyboard-open .dr-compose-window .dr-contact-message-wrap { min-height:0; }
-      .dr-contact-overlay.is-keyboard-open .dr-compose-window .dr-contact-message { min-height:clamp(80px, calc(var(--dr-viewport-height, 100vh) - 82px), 240px); }
+      /* Compact, stationary composition layout while the keyboard is present.
+         Only the editor scrolls during typing; the outer panel is a manual fallback. */
+      .dr-contact-overlay.is-keyboard-open .dr-contact-scroll { padding:8px 12px; scroll-padding:8px; overflow-anchor:none; }
+      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-contact-eyebrow,
+      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-contact-intro,
+      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-amb-module { display:none; }
+      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-contact-title { font-size:24px; line-height:1.15; margin:0 48px 8px 0; }
+      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-compose-heading { min-height:24px; padding:3px 8px; }
+      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-compose-window .dr-contact-field { height:36px; }
+      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-compose-window .dr-contact-toolbar { min-height:30px; padding:0 5px; }
+      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-compose-window .dr-contact-toolbar button { height:30px; min-height:30px; }
+      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-compose-window .dr-contact-message-wrap { min-height:0; padding:6px 10px; gap:8px; }
+      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-compose-window .dr-contact-message { box-sizing:border-box; min-height:48px; height:var(--dr-editor-height, 80px); max-height:var(--dr-editor-height, 80px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; overflow-anchor:none; }
+      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-contact-footer { margin:6px 0 0; }
+      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-contact-submit { min-height:36px; padding:6px 12px; }
+      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-contact-monogram { max-height:32px; width:auto; }
       .dr-contact-overlay.is-keyboard-open .dr-contact-close { box-shadow:0 1px 4px #51463e12; }
       .dr-contact-dialog .dr-contact-message { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 
@@ -2378,7 +2391,7 @@
     const offsetLeft = viewport ? viewport.offsetLeft : 0;
     const activeField = getActiveContactField();
     contactFullHeight = Math.max(contactFullHeight, height);
-    overlay.classList.toggle("is-keyboard-open", !!activeField && contactFullHeight - height > 100);
+    overlay.classList.toggle("is-keyboard-open", contactFullHeight - height > 100 && (!!activeField || overlay.classList.contains("is-keyboard-open")));
 
     overlay.style.setProperty(
       "--dr-viewport-top",
@@ -2429,300 +2442,50 @@
 
   }
 
-  /* =========================================================
-     MOBILE — FIND MESSAGE CURSOR
-     ========================================================= */
-
-  function getEditorCaretRect() {
-
-    const selection =
-      window.getSelection();
-
-    if (
-      !selection ||
-      !selection.rangeCount ||
-      !editor.contains(selection.anchorNode)
-    ) {
-      return null;
-    }
-
-    const range =
-      selection.getRangeAt(0).cloneRange();
-
-    range.collapse(false);
-
-    const rect =
-      range.getBoundingClientRect();
-
-    if (
-      rect &&
-      rect.height > 0
-    ) {
-      return rect;
-    }
-
-    const rects =
-      range.getClientRects();
-
-    return rects.length
-      ? rects[0]
-      : null;
-
-  }
-
-  /* =========================================================
-     MOBILE — SCROLL ACTIVE FIELD INTO VIEW
-     ========================================================= */
-
-  function scrollActiveContactField() {
-
-    if (
-      !isMobileContact() ||
-      !modalOpen ||
-      confirmationOpen
-    ) {
+  /* MOBILE — size the editor against available space, never follow the cursor. */
+  function fitContactEditor() {
+    if (!isMobileContact() || !modalOpen || confirmationOpen) return;
+    if (!overlay.classList.contains("is-keyboard-open")) {
+      overlay.style.removeProperty("--dr-editor-height");
       return;
     }
-
-    const active =
-      getActiveContactField();
-
-    if (!active) {
-      return;
-    }
-
     const panel = getContactScrollPanel();
     if (!panel) return;
-    const rect = panel.getBoundingClientRect();
-    const keyboardOpen = overlay.classList.contains("is-keyboard-open");
-    const visibleTop = rect.top + (keyboardOpen ? 12 : 48);
-    const visibleBottom = rect.bottom - (keyboardOpen ? 12 : 22);
-    const availableHeight = visibleBottom - visibleTop;
-    if (availableHeight <= 0) return;
-
-    let targetTop, targetBottom;
-    if (active === editor) {
-      const editorRect = editor.getBoundingClientRect();
-      const wrapRect = editor.closest(".dr-contact-message-wrap").getBoundingClientRect();
-      const caret = getEditorCaretRect();
-      // Prefer the complete editor (including its padding) whenever it fits.
-      if (wrapRect.height <= availableHeight) {
-        targetTop = wrapRect.top;
-        targetBottom = wrapRect.bottom;
-      } else if (editorRect.height <= availableHeight) {
-        targetTop = editorRect.top;
-        targetBottom = editorRect.bottom;
-      } else if (caret && editor.innerText.trim()) {
-        // Long messages remain in the single scrollable form. Move only
-        // when the caret leaves the visible region; keep surrounding lines.
-        targetTop = Math.max(editorRect.top, caret.top - 24);
-        targetBottom = Math.min(editorRect.bottom, caret.bottom + 24);
-      } else {
-        targetTop = editorRect.top;
-        targetBottom = Math.min(editorRect.bottom, editorRect.top + availableHeight);
-      }
-    } else {
-      const field = active.closest(".dr-contact-field");
-      if (!field) return;
-      const fieldRect = field.getBoundingClientRect();
-      targetTop = fieldRect.top;
-      targetBottom = fieldRect.bottom;
-    }
-
-    let delta = 0;
-    if (targetBottom > visibleBottom) delta = targetBottom - visibleBottom;
-    else if (targetTop < visibleTop) delta = targetTop - visibleTop;
-    if (Math.abs(delta) > 1) panel.scrollTop += delta;
-
+    const panelStyle = getComputedStyle(panel);
+    const dialogStyle = getComputedStyle(dialog);
+    const available = parseFloat(dialogStyle.maxHeight) || panel.clientHeight;
+    const content = dialog.querySelector(".dr-contact-form-content");
+    if (!content) return;
+    const fixedHeight = content.getBoundingClientRect().height - editor.getBoundingClientRect().height
+      + parseFloat(panelStyle.paddingTop) + parseFloat(panelStyle.paddingBottom)
+      + (parseFloat(dialogStyle.borderTopWidth) || 0) + (parseFloat(dialogStyle.borderBottomWidth) || 0);
+    const editorHeight = Math.max(48, Math.floor(available - fixedHeight - 2));
+    overlay.style.setProperty("--dr-editor-height", `${editorHeight}px`);
   }
-
-  /* =========================================================
-     MOBILE — SCHEDULE FIELD SCROLLING
-     ========================================================= */
-
-  function scheduleContactFieldScroll(
-    delay = 60
-  ) {
-
-    if (fieldScrollTimer !== null) {
-
-      clearTimeout(
-        fieldScrollTimer
-      );
-
-    }
-
-    fieldScrollTimer =
-      window.setTimeout(
-        () => {
-
-          fieldScrollTimer = null;
-
-          if (
-            fieldScrollFrame !== null
-          ) {
-
-            cancelAnimationFrame(
-              fieldScrollFrame
-            );
-
-          }
-
-          fieldScrollFrame =
-            requestAnimationFrame(
-              () => {
-
-                fieldScrollFrame = null;
-
-                syncContactViewport();
-
-                scrollActiveContactField();
-
-              }
-            );
-
-        },
-        delay
-      );
-
-  }
-
-  /* =========================================================
-     MOBILE — KEYBOARD / VIEWPORT CHANGES
-     ========================================================= */
 
   function handleContactViewportChange() {
-
-    if (!modalOpen) {
-      return;
-    }
-
+    if (!modalOpen) return;
     syncContactViewport();
-
-    if (
-      !confirmationOpen &&
-      getActiveContactField()
-    ) {
-
-      scheduleContactFieldScroll(
-        70
-      );
-
-    }
-
+    fitContactEditor();
   }
 
   if (window.visualViewport) {
-
-    window.visualViewport.addEventListener(
-      "resize",
-      handleContactViewportChange
-    );
-
-    window.visualViewport.addEventListener(
-      "scroll",
-      handleContactViewportChange
-    );
-
+    window.visualViewport.addEventListener("resize", handleContactViewportChange);
+    window.visualViewport.addEventListener("scroll", handleContactViewportChange);
   }
-
-  window.addEventListener(
-    "resize",
-    handleContactViewportChange
-  );
-
-  window.addEventListener(
-    "orientationchange",
-    handleContactViewportChange
-  );
-
-  /* =========================================================
-     MOBILE — FOCUS MANAGEMENT
-     ========================================================= */
-
-  dialog.addEventListener(
-    "focusin",
-    event => {
-
-      if (
-        !event.target.matches(
-          "input, [contenteditable='true']"
-        )
-      ) {
-        return;
-      }
-
-      if (confirmationOpen) {
-        return;
-      }
-
-      scheduleContactFieldScroll(
-        80
-      );
-
-      window.setTimeout(
-        () => {
-
-          if (
-            modalOpen &&
-            !confirmationOpen
-          ) {
-
-            syncContactViewport();
-
-            scrollActiveContactField();
-
-          }
-
-        },
-        420
-      );
-
-    }
-  );
-
-  dialog.addEventListener("focusout", () => {
-    [0, 120, 360].forEach(delay => window.setTimeout(() => {
-      if (modalOpen) syncContactViewport();
-    }, delay));
+  window.addEventListener("resize", handleContactViewportChange);
+  window.addEventListener("orientationchange", () => {
+    contactFullHeight = 0;
+    handleContactViewportChange();
   });
-
-  /* =========================================================
-     MOBILE — FOLLOW MESSAGE WHILE TYPING
-     ========================================================= */
-
-  editor.addEventListener(
-    "input",
-    () => {
-
-      scheduleContactFieldScroll(
-        40
-      );
-
-    }
-  );
-
-  editor.addEventListener(
-    "keyup",
-    () => {
-
-      scheduleContactFieldScroll(
-        40
-      );
-
-    }
-  );
-
-  editor.addEventListener(
-    "click",
-    () => {
-
-      scheduleContactFieldScroll(
-        60
-      );
-
-    }
-  );
+  dialog.addEventListener("focusin", event => {
+    if (!event.target.matches("input, [contenteditable='true']") || confirmationOpen) return;
+    handleContactViewportChange();
+    [120, 420].forEach(delay => window.setTimeout(handleContactViewportChange, delay));
+  });
+  dialog.addEventListener("focusout", () => {
+    [0, 120, 360].forEach(delay => window.setTimeout(handleContactViewportChange, delay));
+  });
 
   /* =========================================================
      PAGE SCROLL LOCK
@@ -3691,10 +3454,6 @@
         }
 
       }
-
-      scheduleContactFieldScroll(
-        70
-      );
 
     }
   );
