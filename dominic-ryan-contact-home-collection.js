@@ -1532,7 +1532,6 @@
       .dr-contact-monogram { width:49px; }
       .dr-contact-submit { min-height:44px; }
     }
-    @media(max-width:420px) { .dr-amb-card { display:grid; grid-template-columns:36px minmax(0,1fr); } .dr-amb-button { grid-column:1/-1; width:100%; } }
     @media(max-width:760px) and (max-height:740px) { .dr-contact-dialog { padding-top:24px; } .dr-contact-intro { margin-bottom:12px; } .dr-amb-card { padding:7px 9px; gap:5px 8px; } .dr-amb-module { margin-bottom:9px; } .dr-amb-or { margin-top:9px; } .dr-compose-window .dr-contact-message-wrap { min-height:94px; } .dr-compose-window .dr-contact-message { min-height:70px; } }
 
 
@@ -1552,6 +1551,75 @@
       .dr-contact-dialog:has(.dr-amb-module) .dr-contact-intro { margin-bottom:12px; }
       .dr-amb-module { margin-bottom:9px; }
       .dr-amb-or { margin-top:9px; }
+    }
+
+  
+    /* Refined type hierarchy and empty-field affordance */
+    .dr-contact-dialog .dr-contact-title { font-size:clamp(36px,4.5vw,49px); line-height:1.12; }
+    .dr-contact-dialog .dr-contact-intro { font-size:16px; line-height:1.48; }
+    .dr-compose-window .dr-contact-field input::placeholder { color:#8b8177; -webkit-text-fill-color:#8b8177; opacity:1; }
+    .dr-compose-window .dr-contact-message:empty::before { color:#8b8177; opacity:1; }
+    .dr-compose-window .dr-contact-message { color:#5c524b; }
+    .dr-compose-window .dr-contact-field input:focus::placeholder { color:#978b80; -webkit-text-fill-color:#978b80; }
+    .dr-amb-wordmark { letter-spacing:.045em; }
+    @media(max-width:760px) {
+      .dr-contact-dialog .dr-contact-title { font-size:clamp(32px,8.4vw,41px); gap:11px; }
+      .dr-contact-dialog .dr-contact-eyebrow { font-size:9px; letter-spacing:.22em; }
+      .dr-contact-dialog .dr-contact-intro { font-size:14px; line-height:1.48; }
+      .dr-compose-window .dr-contact-message,.dr-compose-window .dr-contact-message:focus { font-size:16px !important; }
+      .dr-compose-heading { letter-spacing:.13em; }
+      .dr-amb-description { font-size:11px; }
+      .dr-amb-wordmark { font-size:14px; }
+    }
+    @media(max-width:760px) and (max-height:740px) {
+      .dr-contact-dialog .dr-contact-title { font-size:clamp(30px,7.8vw,37px); }
+      .dr-contact-dialog .dr-contact-intro { font-size:13.5px; }
+    }
+
+
+    /* Final typography and width-aware correspondence layout */
+    .dr-amb-module { container-type:inline-size; margin-bottom:17px; }
+    .dr-amb-card { display:flex; flex-wrap:wrap; justify-content:center; gap:9px 12px; }
+    .dr-amb-brand { display:flex; align-items:center; gap:10px; flex:1 1 182px; min-width:0; }
+    .dr-amb-identity { flex:0 1 auto; min-width:0; }
+    .dr-amb-button { flex:0 0 auto; width:auto; max-width:100%; min-height:44px; box-sizing:border-box; padding:0 14px; }
+    .dr-amb-or { margin-top:17px; }
+    .dr-compose-heading { font-size:10px; letter-spacing:.14em; }
+    .dr-compose-window .dr-contact-field input::placeholder,
+    .dr-compose-window .dr-contact-field input:focus::placeholder { color:#8a7e74; -webkit-text-fill-color:#8a7e74; opacity:1; }
+    .dr-compose-window .dr-contact-message:empty::before { color:#8a7e74; opacity:1; }
+    .dr-compose-window .dr-contact-field input, .dr-compose-window .dr-contact-message { color:#51463e; -webkit-text-fill-color:#51463e; }
+    .dr-compose-window .dr-contact-message:empty::before { -webkit-text-fill-color:#8a7e74; }
+    .dr-compose-window .dr-contact-field-icon svg, .dr-compose-window .dr-contact-message-icon svg { opacity:.9; }
+    @media(max-width:760px) {
+      .dr-contact-dialog .dr-contact-title { font-size:clamp(30px,8vw,39px); }
+      .dr-contact-dialog .dr-contact-intro { font-size:14px; line-height:1.5; }
+      .dr-amb-brand { flex-basis:176px; gap:8px; }
+      .dr-amb-button { font-size:12px; padding:0 12px; }
+      .dr-amb-card { width:96%; gap:9px; }
+      .dr-amb-wordmark { font-size:14px; letter-spacing:.04em; }
+      .dr-amb-description { font-size:10.5px; }
+      .dr-amb-module { margin-bottom:14px; }
+      .dr-amb-or { margin-top:14px; }
+      .dr-compose-heading { font-size:9.5px; letter-spacing:.13em; }
+      .dr-compose-window .dr-contact-field input, .dr-compose-window .dr-contact-message { font-size:16px !important; }
+    }
+    /* Older-browser fallback; modern browsers use actual container width below. */
+    @media(max-width:390px) {
+      .dr-amb-brand { flex:1 0 100%; justify-content:center; }
+      .dr-amb-button { width:70%; min-width:min(150px,100%); }
+    }
+    @supports (container-type:inline-size) {
+      .dr-amb-brand { flex:1 1 176px; justify-content:flex-start; }
+      .dr-amb-button { width:auto; min-width:0; }
+      @container (max-width:350px) {
+        .dr-amb-brand { flex:1 0 100%; justify-content:center; }
+        .dr-amb-button { width:70%; min-width:min(150px,100%); }
+      }
+    }
+    @media(max-height:740px) {
+      .dr-amb-or { margin-top:11px; }
+      .dr-amb-module { margin-bottom:11px; }
     }
 
   `;
@@ -1684,8 +1752,8 @@
         <div class="dr-amb-module">
           <div class="dr-amb-card">
             <!-- Illustrative artwork for private preview; replace with approved Apple assets before activation. -->
-            <svg class="dr-amb-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dr-amb-green" x2="0" y2="1"><stop stop-color="#65f477"/><stop offset="1" stop-color="#19bf37"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#dr-amb-green)"/><path fill="#fff" d="M24 9C14 9 7 15 7 23c0 5 3 9 8 12l-2 5 9-4h2c10 0 17-6 17-13S34 9 24 9Z"/></svg>
-            <div class="dr-amb-identity"><div class="dr-amb-wordmark">DOMINIC RYAN<span class="dr-amb-heart" aria-hidden="true">❧</span></div><div class="dr-amb-description">Apple Messages for Business</div></div>
+            <div class="dr-amb-brand"><svg class="dr-amb-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dr-amb-green" x2="0" y2="1"><stop stop-color="#65f477"/><stop offset="1" stop-color="#19bf37"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#dr-amb-green)"/><path fill="#fff" d="M24 9C14 9 7 15 7 23c0 5 3 9 8 12l-2 5 9-4h2c10 0 17-6 17-13S34 9 24 9Z"/></svg>
+            <div class="dr-amb-identity"><div class="dr-amb-wordmark">DOMINIC RYAN<span class="dr-amb-heart" aria-hidden="true">❧</span></div><div class="dr-amb-description">Apple Messages for Business</div></div></div>
             <a class="dr-amb-button" href="/message/" aria-label="Open Messages to contact DOMINIC RYAN"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M17.05 12.54c.03 3.15 2.76 4.2 2.79 4.21-.02.07-.44 1.5-1.45 2.97-.87 1.27-1.78 2.54-3.2 2.57-1.4.03-1.85-.83-3.45-.83-1.59 0-2.09.8-3.42.86-1.37.05-2.42-1.38-3.3-2.65C3.22 17.08 1.84 12.2 3.7 9c.92-1.59 2.56-2.6 4.34-2.63 1.35-.03 2.63.91 3.45.91.82 0 2.36-1.13 3.98-.97.68.03 2.58.27 3.8 2.05-.1.06-2.27 1.32-2.24 4.18zM14.42 4.6c.73-.88 1.22-2.1 1.09-3.32-1.05.04-2.32.7-3.08 1.58-.68.78-1.28 2.03-1.12 3.23 1.17.09 2.38-.6 3.11-1.49z"/></svg>Open Messages</a>
           </div>
           <div class="dr-amb-or">OR</div>
