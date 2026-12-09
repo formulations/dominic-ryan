@@ -1683,6 +1683,35 @@
       .dr-contact-dialog .dr-compose-window .dr-contact-message { min-height:64px; }
     }
 
+
+    /* Keyboard-safe shell: the backdrop stays full-screen; only the form content scrolls. */
+    .dr-contact-scroll { display:contents; }
+    .dr-contact-dialog .dr-compose-window .dr-contact-field input,
+    .dr-contact-dialog .dr-compose-window .dr-contact-message { caret-color:#8b786b; }
+    @media(max-width:760px) {
+      .dr-contact-overlay { position:fixed; inset:0; width:100%; height:100%; max-width:none; padding:0; overflow:hidden; display:block; }
+      .dr-contact-overlay .dr-contact-dialog {
+        position:absolute; top:calc(var(--dr-viewport-top, 0px) + 8px);
+        left:calc(var(--dr-viewport-left, 0px) + 8px);
+        width:calc(var(--dr-viewport-width, 100vw) - 16px);
+        max-width:calc(var(--dr-viewport-width, 100vw) - 16px);
+        max-height:calc(var(--dr-viewport-height, 100vh) - 16px);
+        display:flex; flex-direction:column; min-height:0; padding:0;
+        overflow:hidden; overscroll-behavior:contain;
+      }
+      .dr-contact-scroll { display:block; flex:0 1 auto; min-height:0; min-width:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:29px 17px 19px; box-sizing:border-box; scroll-padding:44px 0 22px; }
+      .dr-contact-dialog .dr-contact-close { z-index:5; top:5px; right:6px; width:44px; height:44px; padding:0; display:grid; place-items:center; border-radius:4px; background:#fbf8f2; }
+      .dr-contact-dialog.is-confirming .dr-contact-close { display:none; }
+      .dr-contact-dialog .dr-compose-window .dr-contact-field input::placeholder,
+      .dr-contact-dialog .dr-compose-window .dr-contact-field input:focus::placeholder,
+      .dr-contact-dialog .dr-compose-window .dr-contact-message:empty::before { font-size:13px !important; font-style:normal !important; font-weight:400; }
+      .dr-contact-dialog .dr-compose-window .dr-contact-field input,
+      .dr-contact-dialog .dr-compose-window .dr-contact-field input:focus,
+      .dr-contact-dialog .dr-compose-window .dr-contact-message,
+      .dr-contact-dialog .dr-compose-window .dr-contact-message:focus { font-size:16px !important; }
+      .dr-contact-overlay.is-keyboard-open .dr-contact-scroll { padding-top:29px; scroll-padding-top:50px; }
+    }
+
   `;
 
   const styleElement =
@@ -1785,6 +1814,7 @@
         &times;
       </button>
 
+      <div class="dr-contact-scroll">
       <div class="dr-contact-form-content">
 
         <div class="dr-contact-eyebrow">
@@ -2114,6 +2144,7 @@
 
       </div>
 
+      </div><!-- dr-contact-scroll -->
     </section>
 
   `;
@@ -2281,6 +2312,11 @@
 
   }
 
+  function getContactScrollPanel() {
+    return isMobileContact() ? dialog.querySelector(".dr-contact-scroll") : dialog;
+  }
+
+  let contactFullHeight = 0;
   function syncContactViewport() {
 
     if (!isMobileContact()) {
@@ -2305,31 +2341,34 @@
 
     }
 
-    const viewport =
-      window.visualViewport;
-
-    if (!viewport) {
-      return;
-    }
+    const viewport = window.visualViewport;
+    const width = viewport ? viewport.width : window.innerWidth;
+    const height = viewport ? viewport.height : window.innerHeight;
+    const offsetTop = viewport ? viewport.offsetTop : 0;
+    const offsetLeft = viewport ? viewport.offsetLeft : 0;
+    const activeField = getActiveContactField();
+    if (!activeField) contactFullHeight = height;
+    else contactFullHeight = Math.max(contactFullHeight, height);
+    overlay.classList.toggle("is-keyboard-open", !!activeField && contactFullHeight - height > 100);
 
     overlay.style.setProperty(
       "--dr-viewport-top",
-      `${viewport.offsetTop}px`
+      `${offsetTop}px`
     );
 
     overlay.style.setProperty(
       "--dr-viewport-left",
-      `${viewport.offsetLeft}px`
+      `${offsetLeft}px`
     );
 
     overlay.style.setProperty(
       "--dr-viewport-width",
-      `${viewport.width}px`
+      `${width}px`
     );
 
     overlay.style.setProperty(
       "--dr-viewport-height",
-      `${viewport.height}px`
+      `${height}px`
     );
 
   }
@@ -2424,10 +2463,10 @@
     }
 
     const dialogRect =
-      dialog.getBoundingClientRect();
+      getContactScrollPanel().getBoundingClientRect();
 
     const visibleTop =
-      dialogRect.top + 18;
+      dialogRect.top + 48;
 
     const visibleBottom =
       dialogRect.bottom - 22;
@@ -2538,7 +2577,7 @@
       Math.abs(scrollAmount) > 1
     ) {
 
-      dialog.scrollTop +=
+      getContactScrollPanel().scrollTop +=
         scrollAmount;
 
     }
@@ -2689,6 +2728,12 @@
 
     }
   );
+
+  dialog.addEventListener("focusout", () => {
+    [0, 120, 360].forEach(delay => window.setTimeout(() => {
+      if (modalOpen) syncContactViewport();
+    }, delay));
+  });
 
   /* =========================================================
      MOBILE — FOLLOW MESSAGE WHILE TYPING
@@ -2858,6 +2903,7 @@
     }
 
     modalOpen = true;
+    contactFullHeight = 0;
     // Warm the API without issuing or consuming a token.
     loadTurnstile().catch(() => {});
 
@@ -2878,7 +2924,7 @@
       "is-confirming"
     );
 
-    dialog.scrollTop = 0;
+    getContactScrollPanel().scrollTop = 0;
 
     lockBackgroundScroll();
 
@@ -2949,7 +2995,7 @@
       document.activeElement;
 
     previousDialogScroll =
-      dialog.scrollTop;
+      getContactScrollPanel().scrollTop;
 
     /*
       Close the mobile keyboard before displaying
@@ -2987,7 +3033,7 @@
       "alertdialog"
     );
 
-    dialog.scrollTop = 0;
+    getContactScrollPanel().scrollTop = 0;
 
     syncContactViewport();
 
@@ -3026,7 +3072,7 @@
       Restore the form's previous scroll position.
     */
 
-    dialog.scrollTop =
+    getContactScrollPanel().scrollTop =
       previousDialogScroll;
 
     syncContactViewport();
@@ -3996,7 +4042,7 @@
           "is-success"
         );
 
-        dialog.scrollTop = 0;
+        getContactScrollPanel().scrollTop = 0;
 
         syncContactViewport();
 
