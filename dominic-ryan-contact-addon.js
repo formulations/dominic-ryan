@@ -1622,6 +1622,29 @@
       .dr-amb-module { margin-bottom:11px; }
     }
 
+
+    /* Final placeholder hierarchy: preserve 16px editable text on iOS. */
+    .dr-contact-dialog .dr-compose-window .dr-contact-field input::placeholder,
+    .dr-contact-dialog .dr-compose-window .dr-contact-message:empty::before {
+      color:#8e8983 !important; -webkit-text-fill-color:#8e8983 !important;
+      opacity:1 !important; font-size:14px !important; font-weight:400; font-style:normal !important;
+    }
+    .dr-contact-dialog .dr-compose-window .dr-contact-field input:focus::placeholder {
+      color:#8e8983 !important; -webkit-text-fill-color:#8e8983 !important;
+    }
+    .dr-contact-dialog .dr-compose-window .dr-contact-field-icon svg,
+    .dr-contact-dialog .dr-compose-window .dr-contact-message-wrap > svg {
+      width:18px; height:18px; opacity:.78;
+    }
+    .dr-contact-dialog .dr-compose-window .dr-contact-toolbar button { font-size:17px; }
+    .dr-contact-dialog .dr-compose-window .dr-contact-toolbar button svg { width:17px; height:17px; }
+    .dr-contact-dialog .dr-compose-heading { font-size:9px; letter-spacing:.14em; }
+    @media(max-width:760px) {
+      .dr-contact-dialog .dr-contact-intro { font-size:13px; line-height:1.5; }
+      .dr-contact-dialog .dr-compose-window .dr-contact-field input,
+      .dr-contact-dialog .dr-compose-window .dr-contact-message { font-size:16px !important; }
+    }
+
   `;
 
   const styleElement =
@@ -1943,7 +1966,7 @@
                 role="textbox"
                 aria-label="Your message"
                 aria-multiline="true"
-                data-placeholder="Write your message..."
+                data-placeholder="Write your message…"
                 spellcheck="true"
               ></div>
 
