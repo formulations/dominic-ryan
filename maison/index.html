@@ -924,6 +924,12 @@ html{scroll-behavior:smooth!important}
 #identity .identity-portrait .maison-approved-field .identity-monogram{width:48%;max-width:none;max-height:none;height:auto;left:3.9772727273%;}
 </style>
 <link rel="stylesheet" href="/legal.css?v=20261208-footer2">
+<style id="dr-footer-return-motion">
+@keyframes drFooterReturnLift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+</style>
 </head><body><div class="progress"></div><header class="header">
       <div class="brand">
         <div class="brand-mark"><a href="/" aria-label="Return to Dominic Ryan homepage"><img src="/dr-reveals.gif" alt="DR"></a></div>
@@ -1052,7 +1058,7 @@ html{scroll-behavior:smooth!important}
     id="again"
     type="button"
   >
-    RETURN TO THE ENTRANCE ↑
+    RETURN TO THE ENTRANCE <span class="dr-footer-return-motion-arrow" aria-hidden="true" style="display:inline-block!important; font-size:150%!important; line-height:0!important; vertical-align:middle!important; letter-spacing:0!important; animation:drFooterReturnLift 2.8s ease-in-out infinite!important;"><svg width="1em" height="1em" viewBox="0 0 24 24" style="display:inline-block!important; overflow:visible!important; vertical-align:middle!important; fill:none!important; stroke:currentColor!important; stroke-width:1.1!important; stroke-linecap:round!important; stroke-linejoin:round!important;" focusable="false" aria-hidden="true"><path d="M12 20V4 M6 10L12 4L18 10"/></svg></span>
   </button>
 
 </footer></main><script>(()=>{'use strict';const root=document.documentElement,threshold=document.getElementById('threshold');let scheduled=false;function update(){scheduled=false;const max=Math.max(1,threshold.getBoundingClientRect().bottom+window.scrollY-window.innerHeight),anticipation=Math.min(window.innerWidth<=760?75:110,max*0.45),p=Math.max(0,Math.min(1,(window.scrollY-anticipation)/Math.max(1,max-anticipation)));const opening=Math.pow(p,1.12);root.style.setProperty('--open',opening.toFixed(4));root.style.setProperty('--travel',opening.toFixed(4));root.style.setProperty('--led',Math.pow(Math.max(0,Math.min(1,(opening-0.74)/0.26)),1.25).toFixed(4));root.style.setProperty('--invitation',Math.max(0,Math.min(1,(0.65-p)/0.20)).toFixed(4));root.style.setProperty('--maison-title-reveal',Math.max(0,Math.min(1,(p-0.65)/0.15)).toFixed(4));root.style.setProperty('--scrollpercent',(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)).toFixed(4))}function tick(){if(!scheduled){scheduled=true;requestAnimationFrame(update)}}addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);addEventListener('pageshow',tick);addEventListener('load',tick);document.getElementById('enter').onclick=()=>scrollTo({top:threshold.getBoundingClientRect().top+scrollY+Math.max(0,threshold.offsetHeight-innerHeight),behavior:'smooth'});document.getElementById('again').onclick=()=>scrollTo({top:0,behavior:'smooth'});const video=document.querySelector('.residence-film'),toggle=document.getElementById('film-toggle');
@@ -1538,6 +1544,18 @@ if(curtain){
   addEventListener('load',schedule);
   if(document.fonts)document.fonts.ready.then(schedule);
   if('ResizeObserver' in window){const ro=new ResizeObserver(schedule);ro.observe(scene);const header=document.querySelector('.dr-site-header');const nav=document.querySelector('.maison-primary-nav');if(header)ro.observe(header);if(nav)ro.observe(nav);}
+})();
+</script>
+<script id="dr-footer-return-motion-visibility">
+(() => {
+  const arrow = document.querySelector('#again .dr-footer-return-motion-arrow');
+  if (!arrow || !('IntersectionObserver' in window)) return;
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      arrow.style.setProperty('animation-play-state', entry.isIntersecting ? 'running' : 'paused', 'important');
+    }
+  });
+  observer.observe(arrow.parentElement);
 })();
 </script>
 </body>
