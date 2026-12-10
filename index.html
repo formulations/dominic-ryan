@@ -2388,6 +2388,12 @@ html.dr-envelope-pending .dr-memory-motion,body.dr-envelope-active .dr-memory-mo
 }
 </style>
 <link rel="stylesheet" href="/legal.css?v=20261208-footer2">
+<style id="dr-footer-return-motion">
+@keyframes drFooterReturnLift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+</style>
 </head>
 
 <body id="top">
@@ -2735,7 +2741,7 @@ class="final-typewriter-ornament"
     type="button"
     id="dr-footer-return"
   >
-    RETURN TO THE TOP ↑
+    RETURN TO THE TOP <span class="dr-footer-return-motion-arrow" aria-hidden="true" style="display:inline-block!important; font-size:150%!important; line-height:0!important; vertical-align:middle!important; letter-spacing:0!important; animation:drFooterReturnLift 2.8s ease-in-out infinite!important;"><svg width="1em" height="1em" viewBox="0 0 24 24" style="display:inline-block!important; overflow:visible!important; vertical-align:middle!important; fill:none!important; stroke:currentColor!important; stroke-width:1.1!important; stroke-linecap:round!important; stroke-linejoin:round!important;" focusable="false" aria-hidden="true"><path d="M12 20V4 M6 10L12 4L18 10"/></svg></span>
   </button>
 
 </footer>
@@ -3615,6 +3621,18 @@ fade();sync();
  const envelope=()=>{const next=document.documentElement.classList.contains('dr-envelope-pending')||document.body.classList.contains('dr-envelope-active');const changed=covered!==next;covered=next;sync();if(changed&&!covered)measure();};
  const mo=new MutationObserver(envelope);mo.observe(document.documentElement,{attributes:true,attributeFilter:['class']});mo.observe(document.body,{attributes:true,attributeFilter:['class']});
  window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',measure,{passive:true});window.addEventListener('pageshow',measure);window.addEventListener('load',measure);mobile.addEventListener('change',measure);document.addEventListener('visibilitychange',sync);if(document.fonts)document.fonts.ready.then(align);envelope();measure();
+})();
+</script>
+<script id="dr-footer-return-motion-visibility">
+(() => {
+  const arrow = document.querySelector('#dr-footer-return .dr-footer-return-motion-arrow');
+  if (!arrow || !('IntersectionObserver' in window)) return;
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      arrow.style.setProperty('animation-play-state', entry.isIntersecting ? 'running' : 'paused', 'important');
+    }
+  });
+  observer.observe(arrow.parentElement);
 })();
 </script>
 </body>
