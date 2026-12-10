@@ -26,7 +26,7 @@
 
 
   // Enable only after Apple approval and verification of approved artwork.
-  const APPLE_MESSAGES_ENABLED = true;
+  const APPLE_MESSAGES_ENABLED = false;
   const appleMessagesDevice = /iPhone|iPad|iPod|Macintosh|Mac OS X/i.test(navigator.userAgent || '') || /^(Mac|iPhone|iPad|iPod)/i.test(navigator.platform || '');
   const showAppleMessages = APPLE_MESSAGES_ENABLED && appleMessagesDevice && !/Android|Windows Phone/i.test(navigator.userAgent || '');
 
