@@ -6,8 +6,8 @@
 .dr-private-banner-inner {box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:9px;height:28px;padding:1px 8px;}
 .dr-private-banner-mobile-space{display:none;}
 .dr-private-banner-copy {min-width:0;font:400 11px/1.2 "DR Avenir Next","Avenir Next",Arial,sans-serif;text-align:center;color:inherit;}
-.dr-private-banner-badge {box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex:none;gap:4px;height:24px;padding:1px 5px;background:#000;border:1px solid #a6a6a6;border-radius:4px;color:#fff;box-shadow:none;}
-.dr-private-banner-badge svg {display:block;width:14px;height:16px;flex:none;fill:#fff;}
+.dr-private-banner-badge {box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex:none;gap:4px;height:24px;padding:1px 5px;background:#E9E3DA;border:1px solid #B5A596;border-radius:4px;color:#766F67;box-shadow:none;}
+.dr-private-banner-badge svg {display:block;width:14px;height:16px;flex:none;fill:currentColor;}
 .dr-private-banner-badge-label {display:flex;flex:none;flex-direction:column;align-items:flex-start;gap:0;text-align:left;font-synthesis:none;white-space:nowrap;}
 .dr-private-banner-badge-open,.dr-private-banner-badge-messages {display:block;white-space:nowrap;overflow-wrap:normal;word-break:normal;text-align:left;}
 .dr-private-banner-badge-open {font:400 7px/1.05 "SF Pro Text",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;}
