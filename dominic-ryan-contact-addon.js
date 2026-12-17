@@ -1773,7 +1773,7 @@
     /* Approved correspondence appearance — no runtime changes. */
 .dr-contact-dialog{--dr-compose-taupe:#142638}.dr-contact-dialog .dr-contact-title,.dr-contact-dialog .dr-contact-ornament{color:#9d8875!important;background:none!important;-webkit-text-fill-color:#9d8875!important}.dr-contact-dialog .dr-compose-window{border:1px solid #c6ac83}.dr-contact-dialog .dr-compose-heading{background:#142638;color:#fffefa;border-bottom:1px solid #c6ac83}.dr-contact-dialog .dr-compose-heading svg{color:#c6ac83}.dr-contact-dialog .dr-contact-submit{background:#142638;color:#fffefa;border:1px solid #c6ac83}.dr-contact-dialog .dr-contact-submit:hover{background:#213345}.dr-contact-dialog .dr-contact-arrow{color:#c6ac83}.dr-contact-dialog .dr-contact-monogram{opacity:1}.dr-contact-dialog .dr-compose-window .dr-contact-field:focus-within{box-shadow:inset 2px 0 #c6ac83}.dr-contact-dialog .dr-compose-window .dr-contact-editor:focus-within{box-shadow:inset 0 0 0 1px #c6ac83}
 /* Approved badge refinement */
-.dr-contact-dialog .dr-amb-button { background:#142638; gap:9px; min-height:48px; padding:5px 13px; border-radius:8px; color:#fffefa !important; }
+.dr-contact-dialog .dr-amb-button { background:#9d8875; gap:9px; min-height:48px; padding:5px 13px; border-radius:8px; color:#fbf8f2 !important; }
 .dr-contact-dialog .dr-amb-button svg { width:29px; height:33px; flex:none; }
 .dr-amb-badge-label { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:1px; font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif; }
 .dr-amb-badge-open { font-size:10px; font-weight:400; line-height:1.05; }
@@ -1786,10 +1786,10 @@
 
 /* Subtle external elevation. */
 .dr-contact-dialog .dr-amb-button {
-  background: #142638;
-  border: 1px solid #c6ac83;
+  background: #9d8875;
+  border: 1px solid #9d8875;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.13);
-  color: #fffefa !important;
+  color: #fbf8f2 !important;
 }
 
 /* Badge alignment: slightly inset the badge on horizontal cards only. */
@@ -2069,7 +2069,7 @@
         <div class="dr-amb-module">
           <a class="dr-amb-card" href="/message/" aria-label="Private Correspondence via Apple Messages — DOMINIC RYAN">
             <!-- Illustrative artwork for private preview; replace with approved Apple assets before activation. -->
-            <div class="dr-amb-brand"><img class="dr-amb-icon" src="/messages-logo-navy.png" alt="" aria-hidden="true" width="600" height="600">
+            <div class="dr-amb-brand"><img class="dr-amb-icon" src="/messages-logo.png" alt="" aria-hidden="true" width="600" height="600">
             <div class="dr-amb-identity"><div class="dr-amb-wordmark"><span class="dr-amb-heart" aria-hidden="true">❧</span><span class="dr-amb-name">DOMINIC RYAN</span><svg class="dr-amb-seal" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 1.5 15.1 4l4-.1.9 3.9 2.5 3.2-2.5 3.2-.9 3.9-4-.1L12 20.5 8.9 18l-4 .1-.9-3.9L1.5 11 4 7.8l.9-3.9 4 .1Z"/><path d="m7.7 11 2.8 2.8 5.8-5.7" fill="none" stroke="#fbf8f2" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="dr-amb-description">Private Correspondence <span class="dr-amb-clientele">via Apple Messages</span></div></div></div>
             <span class="dr-amb-button" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M17.05 12.54c.03 3.15 2.76 4.2 2.79 4.21-.02.07-.44 1.5-1.45 2.97-.87 1.27-1.78 2.54-3.2 2.57-1.4.03-1.85-.83-3.45-.83-1.59 0-2.09.8-3.42.86-1.37.05-2.42-1.38-3.3-2.65C3.22 17.08 1.84 12.2 3.7 9c.92-1.59 2.56-2.6 4.34-2.63 1.35-.03 2.63.91 3.45.91.82 0 2.36-1.13 3.98-.97.68.03 2.58.27 3.8 2.05-.1.06-2.27 1.32-2.24 4.18zM14.42 4.6c.73-.88 1.22-2.1 1.09-3.32-1.05.04-2.32.7-3.08 1.58-.68.78-1.28 2.03-1.12 3.23 1.17.09 2.38-.6 3.11-1.49z"/></svg><span class="dr-amb-badge-label"><span class="dr-amb-badge-open">Open in</span><span class="dr-amb-badge-messages">Messages</span></span></span>
           </a>
