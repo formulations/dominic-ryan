@@ -1,0 +1,74 @@
+/* Personal Message only. In-flow geometry never animates. */
+.dr-private-banner {
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  background:#e9e3da;
+  color:#766f67;
+  text-decoration:none;
+  border-bottom:1px solid #d8d0c5;
+  opacity:var(--dr-private-banner-opacity,1);
+  -webkit-tap-highlight-color:rgba(157,136,115,.14);
+}
+.dr-private-banner-inner {
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:20px;
+  padding:6px max(16px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left));
+  animation:dr-private-banner-arrive .8s ease both;
+}
+.dr-private-banner-copy {
+  min-width:0;
+  font:400 14px/1.35 "DR Didot",Didot,"Bodoni 72",Georgia,serif;
+  text-align:center;
+  color:inherit;
+}
+.dr-private-banner-badge {
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 150px;
+  min-height:48px;
+  gap:9px;
+  padding:5px 13px;
+  background:#000;
+  border:1px solid #a6a6a6;
+  border-radius:8px;
+  box-shadow:0 3px 12px rgba(0,0,0,.13);
+  color:#fff;
+}
+.dr-private-banner-badge svg {width:29px;height:33px;flex:none;}
+.dr-private-banner-badge-label {display:flex;flex-direction:column;align-items:flex-start;gap:1px;font-synthesis:none;white-space:nowrap;}
+.dr-private-banner-badge-open {font:400 10px/1.05 "SF Pro Text",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;}
+.dr-private-banner-badge-messages {font:500 18px/1.08 "SF Pro Display",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:-.025em;}
+.dr-private-banner:focus-visible {outline:2px solid #766f67;outline-offset:-3px;opacity:1;}
+@keyframes dr-private-banner-arrive {from{opacity:0}to{opacity:1}}
+/* Do not compete with the branded introduction. Reserve desktop geometry. */
+html.dr-home-intro-pending .dr-private-banner {visibility:hidden;pointer-events:none;}
+html.dr-home-intro-pending .dr-private-banner-inner {animation:none;opacity:0;}
+@media(max-width:760px){
+  .dr-private-banner-inner {gap:12px;padding-block:7px;}
+  .dr-private-banner-copy {font-size:13px;}
+  .dr-private-banner-copy>span:not(.dr-private-banner-dash){display:block;}
+  .dr-private-banner-dash{display:none;}
+  /* Reserve final geometry behind the first-visit seal; reveal opacity only. */
+  html.dr-envelope-pending .dr-private-banner,
+  body.dr-envelope-active .dr-private-banner {visibility:hidden;pointer-events:none;}
+  html.dr-envelope-pending .dr-private-banner-inner,
+  body.dr-envelope-active .dr-private-banner-inner {animation:none;opacity:0;}
+}
+@media(max-width:360px){
+  .dr-private-banner-inner {gap:8px;padding-inline:max(9px,env(safe-area-inset-left)) max(9px,env(safe-area-inset-right));}
+  .dr-private-banner-copy {font-size:12px;}
+}
+@media(prefers-reduced-motion:reduce){
+  .dr-private-banner-inner{animation:none;}
+  .dr-private-banner{opacity:1!important;}
+  html.dr-home-intro-pending .dr-private-banner-inner{opacity:0;}
+}
+
+.dr-private-banner-badge-label {flex:none;text-align:left;}
+.dr-private-banner-badge-open,.dr-private-banner-badge-messages {display:block;white-space:nowrap;overflow-wrap:normal;word-break:normal;text-align:left;}
