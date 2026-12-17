@@ -26,7 +26,7 @@
 
 
   // Enable only after Apple approval and verification of approved artwork.
-  const APPLE_MESSAGES_ENABLED = false;
+  const APPLE_MESSAGES_ENABLED = true;
   const appleMessagesDevice = /iPhone|iPad|iPod|Macintosh|Mac OS X/i.test(navigator.userAgent || '') || /^(Mac|iPhone|iPad|iPod)/i.test(navigator.platform || '');
   const showAppleMessages = APPLE_MESSAGES_ENABLED && appleMessagesDevice && !/Android|Windows Phone/i.test(navigator.userAgent || '');
 
@@ -1532,7 +1532,15 @@
       .dr-contact-monogram { width:49px; }
       .dr-contact-submit { min-height:44px; }
     }
-    @media(max-width:760px) and (max-height:740px) { .dr-contact-dialog { padding-top:24px; } .dr-contact-intro { margin-bottom:12px; } .dr-amb-card { padding:7px 9px; gap:5px 8px; } .dr-amb-module { margin-bottom:9px; } .dr-amb-or { margin-top:9px; } .dr-compose-window .dr-contact-message-wrap { min-height:94px; } .dr-compose-window .dr-contact-message { min-height:70px; } }
+    @media(max-width:760px) {
+:where(.dr-contact-overlay.dr-contact-short) .dr-contact-dialog { padding-top:24px; }
+:where(.dr-contact-overlay.dr-contact-short) .dr-contact-intro { margin-bottom:12px; }
+:where(.dr-contact-overlay.dr-contact-short) .dr-amb-card { padding:7px 9px; gap:5px 8px; }
+:where(.dr-contact-overlay.dr-contact-short) .dr-amb-module { margin-bottom:9px; }
+:where(.dr-contact-overlay.dr-contact-short) .dr-amb-or { margin-top:9px; }
+:where(.dr-contact-overlay.dr-contact-short) .dr-compose-window .dr-contact-message-wrap { min-height:94px; }
+:where(.dr-contact-overlay.dr-contact-short) .dr-compose-window .dr-contact-message { min-height:70px; } 
+}
 
 
     /* Final correspondence spacing and elevation */
@@ -1547,11 +1555,17 @@
       .dr-contact-dialog { min-height:0; overflow-y:auto; }
       .dr-amb-button { box-sizing:border-box; }
     }
-    @media(max-height:740px) {
+    @media(min-width:761px) and (max-height:740px) {
       .dr-contact-dialog:has(.dr-amb-module) .dr-contact-intro { margin-bottom:12px; }
       .dr-amb-module { margin-bottom:9px; }
       .dr-amb-or { margin-top:9px; }
     }
+@media(max-width:760px) {
+:where(.dr-contact-overlay.dr-contact-short) .dr-contact-dialog:has(.dr-amb-module) .dr-contact-intro { margin-bottom:12px; }
+:where(.dr-contact-overlay.dr-contact-short) .dr-amb-module { margin-bottom:9px; }
+:where(.dr-contact-overlay.dr-contact-short) .dr-amb-or { margin-top:9px; }
+    
+}
 
   
     /* Refined type hierarchy and empty-field affordance */
@@ -1571,10 +1585,11 @@
       .dr-amb-description { font-size:11px; }
       .dr-amb-wordmark { font-size:14px; }
     }
-    @media(max-width:760px) and (max-height:740px) {
-      .dr-contact-dialog .dr-contact-title { font-size:clamp(30px,7.8vw,37px); }
-      .dr-contact-dialog .dr-contact-intro { font-size:13.5px; }
-    }
+    @media(max-width:760px) {
+:where(.dr-contact-overlay.dr-contact-short) .dr-contact-dialog .dr-contact-title { font-size:clamp(30px,7.8vw,37px); }
+:where(.dr-contact-overlay.dr-contact-short) .dr-contact-dialog .dr-contact-intro { font-size:13.5px; }
+    
+}
 
 
     /* Final typography and width-aware correspondence layout */
@@ -1604,10 +1619,15 @@
       .dr-compose-heading { font-size:9.5px; letter-spacing:.13em; }
       .dr-compose-window .dr-contact-field input, .dr-compose-window .dr-contact-message { font-size:16px !important; }
     }
-    @media(max-height:740px) {
+    @media(min-width:761px) and (max-height:740px) {
       .dr-amb-or { margin-top:11px; }
       .dr-amb-module { margin-bottom:11px; }
     }
+@media(max-width:760px) {
+:where(.dr-contact-overlay.dr-contact-short) .dr-amb-or { margin-top:11px; }
+:where(.dr-contact-overlay.dr-contact-short) .dr-amb-module { margin-bottom:11px; }
+    
+}
 
 
     /* Final placeholder hierarchy: preserve 16px editable text on iOS. */
@@ -1678,10 +1698,11 @@
       .dr-contact-dialog .dr-contact-footer { margin-bottom:2px; }
       .dr-contact-dialog { padding-bottom:17px; }
     }
-    @media(max-width:760px) and (max-height:740px) {
-      .dr-contact-dialog .dr-compose-window .dr-contact-message-wrap { min-height:90px; }
-      .dr-contact-dialog .dr-compose-window .dr-contact-message { min-height:64px; }
-    }
+    @media(max-width:760px) {
+:where(.dr-contact-overlay.dr-contact-short) .dr-contact-dialog .dr-compose-window .dr-contact-message-wrap { min-height:90px; }
+:where(.dr-contact-overlay.dr-contact-short) .dr-contact-dialog .dr-compose-window .dr-contact-message { min-height:64px; }
+    
+}
 
 
     /* Keyboard-safe shell: the backdrop stays full-screen; only the form content scrolls. */
@@ -1709,25 +1730,7 @@
       .dr-contact-dialog .dr-compose-window .dr-contact-field input:focus,
       .dr-contact-dialog .dr-compose-window .dr-contact-message,
       .dr-contact-dialog .dr-compose-window .dr-contact-message:focus { font-size:16px !important; }
-      /* Compact, stationary composition layout while the keyboard is present.
-         Only the editor scrolls during typing; the outer panel is a manual fallback. */
-      .dr-contact-overlay.is-keyboard-open .dr-contact-scroll { padding:8px 12px; scroll-padding:0; overflow-anchor:none; }
-      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-contact-eyebrow,
-      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-contact-intro,
-      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-amb-module { display:none; }
-      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-contact-title { font-size:24px; line-height:1.15; margin:0 48px 8px 0; }
-      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-compose-heading { min-height:24px; padding:3px 8px; }
-      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-compose-window .dr-contact-field { height:32px; }
-      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-compose-window .dr-contact-toolbar { min-height:28px; padding:0 5px; }
-      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-compose-window .dr-contact-toolbar button { height:28px; min-height:28px; }
-      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-compose-window .dr-contact-message-wrap { min-height:0; padding:6px 10px; gap:6px; }
-      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-compose-window .dr-contact-message { box-sizing:border-box; min-height:48px; height:var(--dr-editor-height, 80px); max-height:var(--dr-editor-height, 80px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; overflow-anchor:none; line-height:1.25; }
-      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-contact-footer { margin:6px 0 0; }
-      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-contact-submit { min-height:36px; padding:6px 12px; }
-      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-contact-monogram { max-height:32px; width:auto; }
-      .dr-contact-overlay.is-keyboard-open .dr-contact-close { box-shadow:0 1px 4px #51463e12; }
-      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog .dr-compose-window .dr-contact-field input { line-height:1.2; padding-top:0; padding-bottom:0; }
-      .dr-contact-overlay.is-keyboard-open .dr-contact-dialog { transition:none !important; transform:none !important; }
+
       .dr-contact-dialog .dr-contact-message { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 
     }
@@ -1766,6 +1769,171 @@
       .dr-contact-dialog .dr-amb-brand { flex-wrap:wrap; justify-content:center; text-align:center; }
       .dr-contact-dialog .dr-amb-wordmark { font-size:13px; justify-content:center; margin-inline:auto; }
     }
+
+    /* Approved correspondence appearance — no runtime changes. */
+.dr-contact-dialog{--dr-compose-taupe:#142638}.dr-contact-dialog .dr-contact-title,.dr-contact-dialog .dr-contact-ornament{color:#9d8875!important;background:none!important;-webkit-text-fill-color:#9d8875!important}.dr-contact-dialog .dr-compose-window{border:1px solid #c6ac83}.dr-contact-dialog .dr-compose-heading{background:#142638;color:#fffefa;border-bottom:1px solid #c6ac83}.dr-contact-dialog .dr-compose-heading svg{color:#c6ac83}.dr-contact-dialog .dr-contact-submit{background:#142638;color:#fffefa;border:1px solid #c6ac83}.dr-contact-dialog .dr-contact-submit:hover{background:#213345}.dr-contact-dialog .dr-contact-arrow{color:#c6ac83}.dr-contact-dialog .dr-contact-monogram{opacity:1}.dr-contact-dialog .dr-compose-window .dr-contact-field:focus-within{box-shadow:inset 2px 0 #c6ac83}.dr-contact-dialog .dr-compose-window .dr-contact-editor:focus-within{box-shadow:inset 0 0 0 1px #c6ac83}
+/* Approved badge refinement */
+.dr-contact-dialog .dr-amb-button { background:#000000; gap:9px; min-height:48px; padding:5px 13px; border-radius:8px; color:#fff !important; }
+.dr-contact-dialog .dr-amb-button svg { width:29px; height:33px; flex:none; }
+.dr-amb-badge-label { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:1px; font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif; }
+.dr-amb-badge-open { font-size:10px; font-weight:400; line-height:1.05; }
+.dr-amb-badge-messages { font-size:18px; font-weight:500; letter-spacing:-.035em; line-height:1.08; }
+
+/* Apple badge typography only: native San Francisco on Apple devices. */
+.dr-amb-badge-label { font-family: "SF Pro", -apple-system, BlinkMacSystemFont, system-ui, sans-serif !important; font-synthesis: none; }
+.dr-amb-badge-open { font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, system-ui, sans-serif !important; font-weight: 400; letter-spacing: 0; }
+.dr-amb-badge-messages { font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, system-ui, sans-serif !important; font-weight: 500; letter-spacing: -.025em; }
+
+/* Subtle external elevation. */
+.dr-contact-dialog .dr-amb-button {
+  background: #000000;
+  border: 1px solid #A6A6A6;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.13);
+  color: #FFFFFF !important;
+}
+
+/* Badge alignment: slightly inset the badge on horizontal cards only. */
+@media (min-width:521px) {
+  .dr-contact-dialog .dr-amb-button { margin-inline-end: 12px; }
+}
+@supports (container-type:inline-size) {
+  .dr-contact-dialog .dr-amb-button { margin-inline-end: 0; }
+  @container dr-correspondence (min-width:466px) {
+    .dr-contact-dialog .dr-amb-button { margin-inline-end: 12px; }
+  }
+}
+
+/* Only the decorative seal is black; original brand lettering is unchanged. */
+.dr-contact-dialog .dr-amb-seal { color:#000000 !important; -webkit-text-fill-color:#000000 !important; }
+.dr-contact-dialog .dr-amb-seal path:first-child { fill:#000000 !important; }
+.dr-contact-dialog .dr-amb-seal path:last-child { stroke:#FFFFFF !important; }
+
+/* Canonical shared-header wordmark color */
+.dr-contact-dialog .dr-amb-name { color:#4E443D; font-weight:400; }
+.dr-contact-dialog .dr-amb-description { color:#6C6161; }
+
+.dr-contact-dialog .dr-amb-heart { color:#9d8875; }
+.dr-contact-dialog .dr-amb-name { font-family:"DR Contact Didot",Didot,Georgia,serif; }
+.dr-contact-dialog .dr-amb-description { font-family:"DR Contact Avenir","Avenir Next",Avenir,"Helvetica Neue",Arial,sans-serif; }
+
+
+
+/* Stable correspondence composition — approved preview proportions. */
+
+@media (min-width:761px) {
+ .dr-contact-dialog .dr-amb-button { margin-inline-end:24px; }
+}
+@media (max-width:760px) {
+ .dr-contact-overlay .dr-contact-dialog { top:8px; left:0; right:0; margin-inline:auto; width:min(636px,calc(var(--dr-viewport-width, 100%) - 16px)); max-width:none; transform:none !important; max-height:calc(var(--dr-viewport-height, 100vh) - 16px); max-height:calc(var(--dr-viewport-height, 100svh) - 16px); }
+ .dr-contact-overlay .dr-contact-scroll { overflow-y:auto; flex:0 1 auto; overflow-anchor:none; }
+ .dr-contact-dialog .dr-amb-card { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; width:100%; max-width:100%; padding:11px 12px; gap:9px; border-radius:7px; box-shadow:inset 0 1px 0 #ffffffaa,0 2px 4px #51463e18,0 7px 16px #51463e1c; }
+ .dr-contact-dialog .dr-amb-brand { display:flex; flex-wrap:nowrap; justify-content:flex-start; text-align:left; gap:7px; min-width:0; }
+ .dr-contact-dialog .dr-amb-icon { width:30px; height:30px; flex:none; }
+ .dr-contact-dialog .dr-amb-wordmark { font-size:12px; letter-spacing:.015em; justify-content:flex-start; margin:0; gap:3px; white-space:normal; width:auto; }
+ .dr-contact-dialog .dr-amb-name { white-space:normal; overflow-wrap:normal; }
+ .dr-contact-dialog .dr-amb-seal { width:11px; height:11px; }
+ .dr-contact-dialog .dr-amb-description { font-size:11px; line-height:1.28; margin-top:3px; }
+ .dr-contact-dialog .dr-amb-button { width:auto; min-width:0; min-height:48px; padding:5px 10px; gap:6px; justify-self:end; margin:0 3px 0 0; box-shadow:0 2px 4px #00000025,0 4px 9px #00000012; }
+ .dr-contact-dialog .dr-amb-button svg { width:25px; height:29px; }
+ .dr-contact-dialog .dr-amb-badge-open { font-size:10px; }
+ .dr-contact-dialog .dr-amb-badge-messages { font-size:16px; }
+ .dr-contact-dialog .dr-compose-window .dr-contact-field input, .dr-contact-dialog .dr-compose-window .dr-contact-message { font-size:16px !important; }
+}
+@media(max-width:370px) {
+ .dr-contact-dialog .dr-amb-card { padding:9px 8px; gap:6px; }
+ .dr-contact-dialog .dr-amb-icon { width:24px; height:24px; }
+ .dr-contact-dialog .dr-amb-brand { gap:4px; }
+ .dr-contact-dialog .dr-amb-wordmark { font-size:11px; gap:2px; }
+ .dr-contact-dialog .dr-amb-description { font-size:10px; }
+ .dr-contact-dialog .dr-amb-button { padding:5px 7px; gap:5px; margin-right:1px; }
+ .dr-contact-dialog .dr-amb-button svg { width:20px; height:25px; }
+ .dr-contact-dialog .dr-amb-badge-messages { font-size:13px; }
+}
+
+@media (max-width:760px), (hover:none) and (pointer:coarse) {
+ .dr-contact-overlay { height:100%; height:100svh; }
+ .dr-contact-dialog .dr-compose-window .dr-contact-message-wrap { min-height:var(--dr-stable-wrap-height, clamp(95px,17svh,150px)); }
+ .dr-contact-dialog .dr-compose-window .dr-contact-message { min-height:var(--dr-stable-message-height, clamp(70px,calc(17svh - 24px),126px)); }
+ .dr-contact-dialog .dr-contact-scroll { overflow-anchor:none; }
+ .dr-contact-dialog .dr-compose-window .dr-contact-field input, .dr-contact-dialog .dr-compose-window .dr-contact-message { font-size:16px !important; }
+}
+
+
+/* Final agreed alignment: the brand occupies its own intrinsic column;
+   the badge is centered in the remaining space, not pinned to an edge. */
+.dr-contact-dialog .dr-amb-card { grid-template-columns:minmax(0,max-content) minmax(max-content,1fr); }
+.dr-contact-dialog .dr-amb-card .dr-amb-button { justify-self:center; align-self:center; margin-inline:0; width:auto; min-width:0; }
+.dr-contact-dialog .dr-amb-card .dr-amb-brand { justify-content:flex-start; }
+@media (max-width:760px), (hover:none) and (pointer:coarse) {
+ .dr-contact-overlay .dr-contact-dialog { top:8px; left:0; right:0; margin-inline:auto; width:min(636px,calc(var(--dr-viewport-width,100%) - 16px)); max-width:none; transform:none !important; }
+ .dr-contact-overlay .dr-contact-scroll { min-width:0; overflow-x:hidden; overflow-y:auto; }
+ .dr-contact-dialog .dr-amb-card { grid-template-columns:minmax(0,52%) minmax(max-content,1fr); }
+ .dr-contact-dialog .dr-amb-card .dr-amb-brand { flex-wrap:nowrap; text-align:left; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-wordmark { justify-content:flex-start; margin-inline:0; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-name { min-width:0; white-space:normal; overflow-wrap:normal; }
+ .dr-contact-dialog .dr-compose-window .dr-contact-field input,
+ .dr-contact-dialog .dr-compose-window .dr-contact-field input:focus,
+ .dr-contact-dialog .dr-compose-window .dr-contact-message,
+ .dr-contact-dialog .dr-compose-window .dr-contact-message:focus { font-size:16px !important; }
+}
+
+
+/* Final mobile composition: one centered group, no flexible spacer between identity and badge. */
+@media (max-width:760px), (hover:none) and (pointer:coarse) {
+ .dr-contact-dialog .dr-amb-card { grid-template-columns:max-content minmax(0,1fr); justify-content:stretch; column-gap:.75rem; padding-inline:10px; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-brand { min-width:0; gap:6px; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-icon { width:32px; height:32px; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-wordmark { font-size:13px; white-space:nowrap; letter-spacing:.015em; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-name { white-space:nowrap; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-description { font-size:11px; line-height:1.2; white-space:nowrap; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-description .dr-amb-clientele { display:block; white-space:nowrap; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-button { margin:0; justify-self:center; width:94%; max-width:10rem; min-width:0; box-sizing:border-box; justify-content:center; }
+ .dr-contact-overlay .dr-contact-dialog { max-height:calc(var(--dr-viewport-height,100svh) - 16px); -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+ /* Keyboard reduces the visible scrollport, never the horizontal layout. */
+ .dr-contact-overlay .dr-contact-dialog { max-height:calc(var(--dr-keyboard-visible-height,var(--dr-viewport-height,100svh)) - 16px); }
+ .dr-contact-overlay .dr-contact-scroll { max-height:none; min-height:0; overflow-x:hidden; overflow-y:auto; scroll-padding:12px 0 24px; overscroll-behavior-x:none; touch-action:pan-y pinch-zoom; }
+ .dr-contact-overlay .dr-contact-scroll::after { content:none; }
+ .dr-contact-overlay { overscroll-behavior-x:none; }
+ .dr-contact-dialog .dr-compose-window .dr-contact-field input,
+ .dr-contact-dialog .dr-compose-window .dr-contact-field input:focus,
+ .dr-contact-dialog .dr-compose-window .dr-contact-message,
+ .dr-contact-dialog .dr-compose-window .dr-contact-message:focus { font-size:17px !important; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+}
+@media (max-width:380px) {
+ .dr-contact-dialog .dr-amb-card { column-gap:.625rem; padding-inline:7px; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-icon { width:24px; height:24px; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-brand { gap:4px; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-wordmark { font-size:11px; gap:2px; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-description { font-size:10px; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-button { padding-inline:7px; gap:5px; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-button svg { width:20px; height:25px; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-badge-messages { font-size:13px; }
+}
+@media (max-width:340px) {
+ .dr-contact-dialog .dr-amb-card { column-gap:.375rem; padding-inline:5px; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-icon { width:22px; height:22px; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-wordmark { font-size:10px; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-description { font-size:9px; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-button { padding-inline:5px; gap:3px; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-button svg { width:18px; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-badge-messages { font-size:12px; }
+}
+
+
+/* Mobile only — centered signature, stacked identity and compact action. */
+@media (max-width:760px), (hover:none) and (pointer:coarse) {
+ .dr-contact-dialog .dr-amb-card { grid-template-columns:minmax(0,1fr); justify-items:center; row-gap:.65rem; column-gap:0; padding:.8rem .65rem; width:min(92%,19rem); max-width:100%; box-sizing:border-box; margin-inline:auto; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-brand { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.5rem; text-align:center; width:100%; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-icon { width:2.25rem; height:2.25rem; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-identity { flex:none; width:100%; min-width:0; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-wordmark { width:max-content; max-width:100%; justify-content:center; margin-inline:auto; font-size:1.125rem; letter-spacing:.035em; gap:.28em; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-seal { width:.8rem; height:.8rem; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-description { font-size:.75rem; line-height:1.35; white-space:normal; text-align:center; margin-top:.25rem; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-description .dr-amb-clientele { display:inline; white-space:nowrap; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-button { width:10rem; max-width:100%; min-width:0; min-height:48px; padding:.3rem .8rem; gap:.5rem; justify-self:center; margin:0; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-button svg { width:29px; height:33px; }
+ .dr-contact-dialog .dr-amb-card .dr-amb-badge-messages { font-size:18px; }
+}
 
   `;
 
@@ -1899,8 +2067,8 @@
           <a class="dr-amb-card" href="/message/" aria-label="Open Apple Messages for Private Clientele — DOMINIC RYAN">
             <!-- Illustrative artwork for private preview; replace with approved Apple assets before activation. -->
             <div class="dr-amb-brand"><svg class="dr-amb-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dr-amb-green" x2="0" y2="1"><stop stop-color="#65f477"/><stop offset="1" stop-color="#19bf37"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#dr-amb-green)"/><path fill="#fff" d="M24 9C14 9 7 15 7 23c0 5 3 9 8 12l-2 5 9-4h2c10 0 17-6 17-13S34 9 24 9Z"/></svg>
-            <div class="dr-amb-identity"><div class="dr-amb-wordmark"><span class="dr-amb-heart" aria-hidden="true">❧</span><span class="dr-amb-name">DOMINIC RYAN</span><svg class="dr-amb-seal" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 1.5 15.1 4l4-.1.9 3.9 2.5 3.2-2.5 3.2-.9 3.9-4-.1L12 20.5 8.9 18l-4 .1-.9-3.9L1.5 11 4 7.8l.9-3.9 4 .1Z"/><path d="m7.7 11 2.8 2.8 5.8-5.7" fill="none" stroke="#fbf8f2" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="dr-amb-description">Apple Messages for Private Clientele</div></div></div>
-            <span class="dr-amb-button" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M17.05 12.54c.03 3.15 2.76 4.2 2.79 4.21-.02.07-.44 1.5-1.45 2.97-.87 1.27-1.78 2.54-3.2 2.57-1.4.03-1.85-.83-3.45-.83-1.59 0-2.09.8-3.42.86-1.37.05-2.42-1.38-3.3-2.65C3.22 17.08 1.84 12.2 3.7 9c.92-1.59 2.56-2.6 4.34-2.63 1.35-.03 2.63.91 3.45.91.82 0 2.36-1.13 3.98-.97.68.03 2.58.27 3.8 2.05-.1.06-2.27 1.32-2.24 4.18zM14.42 4.6c.73-.88 1.22-2.1 1.09-3.32-1.05.04-2.32.7-3.08 1.58-.68.78-1.28 2.03-1.12 3.23 1.17.09 2.38-.6 3.11-1.49z"/></svg>Open Messages</span>
+            <div class="dr-amb-identity"><div class="dr-amb-wordmark"><span class="dr-amb-heart" aria-hidden="true">❧</span><span class="dr-amb-name">DOMINIC RYAN</span><svg class="dr-amb-seal" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 1.5 15.1 4l4-.1.9 3.9 2.5 3.2-2.5 3.2-.9 3.9-4-.1L12 20.5 8.9 18l-4 .1-.9-3.9L1.5 11 4 7.8l.9-3.9 4 .1Z"/><path d="m7.7 11 2.8 2.8 5.8-5.7" fill="none" stroke="#fbf8f2" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="dr-amb-description">Apple Messages for <span class="dr-amb-clientele">Private Clientele</span></div></div></div>
+            <span class="dr-amb-button" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M17.05 12.54c.03 3.15 2.76 4.2 2.79 4.21-.02.07-.44 1.5-1.45 2.97-.87 1.27-1.78 2.54-3.2 2.57-1.4.03-1.85-.83-3.45-.83-1.59 0-2.09.8-3.42.86-1.37.05-2.42-1.38-3.3-2.65C3.22 17.08 1.84 12.2 3.7 9c.92-1.59 2.56-2.6 4.34-2.63 1.35-.03 2.63.91 3.45.91.82 0 2.36-1.13 3.98-.97.68.03 2.58.27 3.8 2.05-.1.06-2.27 1.32-2.24 4.18zM14.42 4.6c.73-.88 1.22-2.1 1.09-3.32-1.05.04-2.32.7-3.08 1.58-.68.78-1.28 2.03-1.12 3.23 1.17.09 2.38-.6 3.11-1.49z"/></svg><span class="dr-amb-badge-label"><span class="dr-amb-badge-open">Open</span><span class="dr-amb-badge-messages">Messages</span></span></span>
           </a>
           <div class="dr-amb-or">OR</div>
         </div>` : ""}
@@ -1912,7 +2080,7 @@
         >
 
           <div class="dr-compose-window" role="group" aria-labelledby="dr-compose-title">
-            <div class="dr-compose-heading" id="dr-compose-title"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 28C11 19 18 12 28 3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><path d="M10 21C7 15 12 7 28 3c-2 8-6 16-15 19l-3-1Z" fill="currentColor"/><path d="M11 21L26 5M14 17l-2-5m5 2-1-6m4 3 1-5m-7 12 6-1m-3-3 7-2" stroke="#8b786b" stroke-width="1.1" stroke-linecap="round"/><path d="M5 28l4-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>WRITTEN CORRESPONDENCE</span></div>
+            <div class="dr-compose-heading" id="dr-compose-title"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 28C11 19 18 12 28 3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><path d="M10 21C7 15 12 7 28 3c-2 8-6 16-15 19l-3-1Z" fill="currentColor"/><path d="M11 21L26 5M14 17l-2-5m5 2-1-6m4 3 1-5m-7 12 6-1m-3-3 7-2" stroke="#142638" stroke-width="1.1" stroke-linecap="round"/><path d="M5 28l4-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>WRITTEN CORRESPONDENCE</span></div>
 
           <!-- NAME -->
 
@@ -2925,6 +3093,7 @@
 
           resetContactForm();
 
+          contactViewport.reset();
           restoreBackgroundScroll();
 
           if (
