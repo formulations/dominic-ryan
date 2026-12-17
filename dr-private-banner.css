@@ -32,3 +32,8 @@ html.dr-home-intro-pending .dr-private-banner,html.dr-envelope-pending .dr-priva
 
 @keyframes drPrivateBannerReveal { from {opacity:0} to {opacity:1} }
 .dr-private-banner.is-revealing {animation:drPrivateBannerReveal .35s ease both;}
+
+/* Personal Message only: use existing header-to-navigation negative space.
+   Relative positioning preserves the header's layout box and nav/arch geometry. */
+html body .site-shell > .header { top:10px; }
+@media(max-width:760px){html body .site-shell > .header { top:8px; }}
