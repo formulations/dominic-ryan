@@ -1167,7 +1167,10 @@ html{scroll-behavior:smooth!important}
     const labelBottom = invitation.getBoundingClientRect().bottom - scene.getBoundingClientRect().top;
     const ratio = matchMedia('(max-width:760px)').matches ? 1.14 : 1.19;
     const next = calculateGeometry({thresholdTop,baseHeight,ratio,sceneHeight,sceneMargin,labelBottom});
-    if (guide && geometry && (Math.abs(geometry.width - w)>2 || Math.abs(geometry.sceneHeight-sceneHeight)>12)) cancelGuide();
+    // Toolbar show/hide can resize the viewport during a mobile tap animation.
+    // Keep the guided scroll running against the newly measured destination.
+    // Width changes and orientation events still cancel it.
+    if (guide && geometry && Math.abs(geometry.width - w)>2) cancelGuide();
     const changed = !geometry || ["lead","span","end"].some(key=>Math.abs(geometry[key]-next[key])>.1);
     geometry = {...next,width:w,sceneHeight};
     if (extra !== next.extension) {
@@ -1261,6 +1264,40 @@ html{scroll-behavior:smooth!important}
     else pause();  // invitation already framed, no redundant scroll
     return true;
   }
+
+  // A deliberate tap anywhere on the architectural entrance (including the
+  // door panels, invitation and surrounding stonework) enters the same guided
+  // sequence. No touch events are prevented; swipes and pinch-zoom stay native.
+  function entranceTarget(target) {
+    if (!target || typeof target.closest !== 'function') return false;
+    if (target.closest('#enter, .doors')) return true;
+    return !target.closest('a, button, input, textarea, select, [role="button"], [contenteditable]');
+  }
+  let touch = null;
+  scene.addEventListener('touchstart',event=>{
+    touch = null;
+    if (!mobile.matches || event.touches.length!==1 || !entranceTarget(event.target)) return;
+    const t=event.touches[0];
+    touch={id:t.identifier,x:t.clientX,y:t.clientY,scroll:y(),time:event.timeStamp};
+  },{passive:true});
+  function moved(t) {return Math.hypot(t.clientX-touch.x,t.clientY-touch.y)>10 || Math.abs(y()-touch.scroll)>8;}
+  scene.addEventListener('touchmove',event=>{
+    if (!touch) return;
+    if (event.touches.length!==1 || event.touches[0].identifier!==touch.id || moved(event.touches[0])) touch=null;
+  },{passive:true});
+  scene.addEventListener('touchcancel',()=>{touch=null;},{passive:true});
+  scene.addEventListener('touchend',event=>{
+    if (!touch) return;
+    const t=Array.from(event.changedTouches).find(t=>t.identifier===touch.id);
+    const deliberate=t && event.touches.length===0 && !moved(t) && event.timeStamp-touch.time<=800;
+    touch=null;
+    if (deliberate) enter();
+  },{passive:true});
+  scene.addEventListener('click',event=>{
+    // The original door and button handlers remain in place; enter() is
+    // idempotent while a guide is active. This also covers mouse activation.
+    if (mobile.matches && entranceTarget(event.target)) enter();
+  });
 
   // Any actual navigation gesture gives control back immediately.
   for (const event of ['touchstart','pointerdown','wheel']) addEventListener(event,cancelGuide,{passive:true,capture:true});
