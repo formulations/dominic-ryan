@@ -930,6 +930,47 @@ html{scroll-behavior:smooth!important}
   50% { transform: translateY(-6px); }
 }
 </style>
+<style id="dr-maison-mobile-entrance">
+/* DOMINIC RYAN — mobile entrance: direction over doors, invitation and
+   EXPLORE remain at their original positions below. */
+.entry-action .dr-entry-mobile{display:none}
+@media (max-width:760px), (hover:none) and (pointer:coarse) and (max-height:600px){
+  #threshold .scene{height:100vh;height:100svh}
+  body #threshold .scene > .entry-action{
+    top:var(--dr-maison-cue-top,calc(7.5% + 10px));
+    bottom:auto;left:50%;transform:translate(-50%,-50%);
+    gap:9px;min-height:44px;padding:6px 10px;
+    color:#67574a;background:transparent;border:0;
+    font:400 clamp(8px,2.3vw,10px)/1.3 "DR Avenir Next",Arial,sans-serif;
+    letter-spacing:.15em;white-space:nowrap;
+  }
+  body #threshold .scene > .entry-action .dr-entry-original,
+  body #threshold .scene > .entry-action .dr-entry-editorial{display:none!important}
+  body #threshold .scene > .entry-action .dr-entry-mobile{display:inline!important}
+  body #threshold .scene > .entry-action .entry-arrow{
+    display:inline-block;flex:none;width:auto;height:auto;font-size:11px;line-height:1;
+    animation:drEntryArrowFloat 2.5s ease-in-out infinite!important;
+  }
+  body #threshold .scene > .entry-action .entry-arrow svg{display:none!important}
+  #threshold .scene.dr-maison-cue-hidden > .entry-action{visibility:hidden;pointer-events:none}
+  #threshold .scene.dr-maison-entrance-complete > .doors{pointer-events:none}
+}
+@media (max-width:760px){
+  #threshold{height:calc(114vh + var(--dr-maison-extra,0px))}
+}
+@media (min-width:761px) and (hover:none) and (pointer:coarse) and (max-height:600px){
+  #threshold{height:calc(119vh + var(--dr-maison-extra,0px))}
+  body #threshold .scene > .entry-label{bottom:10%;padding:15px 20px 14px;max-width:calc(100vw - 24px)}
+  body #threshold .scene > .entry-label span{font-size:clamp(16px,4vw,19px);letter-spacing:.02em}
+  body #threshold .scene > .entry-label small{font-size:8px;letter-spacing:.19em;margin-top:8px}
+}
+@media (max-width:760px) and (max-height:560px), (hover:none) and (pointer:coarse) and (max-height:600px){
+  #threshold .scene{min-height:0}
+  #threshold .scene .entablature{height:max(15%,58px)}
+  #threshold .scene .doors{top:max(15%,58px)}
+  #threshold .scene > .maison-continue{padding:5px 12px;gap:3px}
+}
+</style>
 </head><body class="dr-editorial-layout"><div class="progress"></div><header class="header">
       <div class="brand">
         <div class="brand-mark"><a href="/" aria-label="Return to DOMINIC RYAN homepage"><img src="/dr-reveals.gif" alt="DR"></a></div>
@@ -944,7 +985,7 @@ html{scroll-behavior:smooth!important}
   <a href="/">A PERSONAL MESSAGE</a>
   <a href="/maison/" class="active" aria-current="page">THE MAISON</a>
   <a href="/formulations/">EXPLORE THE COLLECTION</a>
-</nav><main><div class="threshold" id="threshold"><section aria-label="A monumental pair of architectural doors opening into Maison DR" class="scene"><div class="interior"><div class="rear-wall"></div><div class="arch"></div><div class="light-beam"></div><div class="floor"></div><div class="led-backlight" aria-hidden="true"></div><img alt="DOMINIC RYAN monogram" class="monogram" src="/dr-reveals-removebg-preview.png"/><div class="interior-title">THE MAISON<small>ART OF ARRIVAL</small></div></div><div class="portico"><div class="entablature"></div><div class="pillar left"></div><div class="pillar right"></div></div><div aria-hidden="false" aria-label="Open the doors and enter The Maison" class="doors" role="button" tabindex="0"><div class="door left"><i class="beading"></i><i class="knob"></i></div><div class="door right"><i class="beading"></i><i class="knob"></i></div></div><div class="entry-label"><span>THE MAISON</span><small>AN INVITATION INSIDE</small></div><button class="entry-action" id="enter"><span class="dr-entry-original">SCROLL OR CLICK TO ENTER</span><span class="dr-entry-editorial" style="display:none">Scroll or click to enter</span> <span class="entry-arrow" aria-hidden="true">↓<svg style="display:none" viewBox="0 0 8 12" fill="none" stroke="currentColor" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1v9M1.5 7.5 4 10l2.5-2.5"/></svg></span></button><button class="maison-continue" id="maison-continue" type="button" aria-label="Explore the introduction">EXPLORE <span aria-hidden="true">↓</span></button></section></div><section class="maison-definition" aria-labelledby="maison-definition-title">
+</nav><main><div class="threshold" id="threshold"><section aria-label="A monumental pair of architectural doors opening into Maison DR" class="scene"><div class="interior"><div class="rear-wall"></div><div class="arch"></div><div class="light-beam"></div><div class="floor"></div><div class="led-backlight" aria-hidden="true"></div><img alt="DOMINIC RYAN monogram" class="monogram" src="/dr-reveals-removebg-preview.png"/><div class="interior-title">THE MAISON<small>ART OF ARRIVAL</small></div></div><div class="portico"><div class="entablature"></div><div class="pillar left"></div><div class="pillar right"></div></div><div aria-hidden="false" aria-label="Open the doors and enter The Maison" class="doors" role="button" tabindex="0"><div class="door left"><i class="beading"></i><i class="knob"></i></div><div class="door right"><i class="beading"></i><i class="knob"></i></div></div><div class="entry-label"><span>THE MAISON</span><small>AN INVITATION INSIDE</small></div><button class="entry-action" id="enter"><span class="dr-entry-original">SCROLL OR CLICK TO ENTER</span><span class="dr-entry-mobile">SCROLL TO ENTER</span><span class="dr-entry-editorial" style="display:none">Scroll or click to enter</span> <span class="entry-arrow" aria-hidden="true">↓<svg style="display:none" viewBox="0 0 8 12" fill="none" stroke="currentColor" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1v9M1.5 7.5 4 10l2.5-2.5"/></svg></span></button><button class="maison-continue" id="maison-continue" type="button" aria-label="Explore the introduction">EXPLORE <span aria-hidden="true">↓</span></button></section></div><section class="maison-definition" aria-labelledby="maison-definition-title">
   <div class="maison-definition-pilaster left" aria-hidden="true"><svg class="maison-pillar-desktop" viewBox="0 0 210 850" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><g class="outline"><path d="M10 50H200 M14 66H196 M20 82H190 M31 82Q105 58 179 82"/><path d="M36 50L59 25H151L174 50"/><path d="M30 97H180 M39 106H171 M34 115H176 M43 124H167"/><path d="M49 124V800H161V124"/><path d="M38 800H172V811H38Z M25 811H185 M17 824H193"/></g><g class="flute"><path d="M61 136V790 M73 136V790 M85 136V790 M97 136V790 M109 136V790 M121 136V790 M133 136V790 M145 136V790"/></g><g class="accent"><path d="M9 50H201 M9 836H201"/></g></svg><div class="maison-pillar-mobile" aria-hidden="true"><svg class="maison-pillar-cap" viewBox="0 0 210 124" preserveAspectRatio="xMidYMid meet"><g class="outline"><path d="M10 50H200 M14 66H196 M20 82H190 M31 82Q105 58 179 82"/><path d="M36 50L59 25H151L174 50"/><path d="M30 97H180 M39 106H171 M34 115H176 M43 124H167"/></g><g class="accent"><path d="M9 50H201"/></g></svg><svg class="maison-pillar-shaft" viewBox="0 0 210 100" preserveAspectRatio="none"><g class="outline"><path d="M49 0V100 M161 0V100"/></g><g class="flute"><path d="M61 0V100 M73 0V100 M85 0V100 M97 0V100 M109 0V100 M121 0V100 M133 0V100 M145 0V100"/></g></svg><svg class="maison-pillar-base" viewBox="0 0 210 50" preserveAspectRatio="xMidYMid meet"><g class="outline"><path d="M38 0H172V11H38Z M25 11H185 M17 24H193"/></g><g class="accent"><path d="M9 36H201"/></g></svg></div></div>
   <div class="maison-definition-pilaster right" aria-hidden="true"><svg class="maison-pillar-desktop" viewBox="0 0 210 850" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><g class="outline"><path d="M10 50H200 M14 66H196 M20 82H190 M31 82Q105 58 179 82"/><path d="M36 50L59 25H151L174 50"/><path d="M30 97H180 M39 106H171 M34 115H176 M43 124H167"/><path d="M49 124V800H161V124"/><path d="M38 800H172V811H38Z M25 811H185 M17 824H193"/></g><g class="flute"><path d="M61 136V790 M73 136V790 M85 136V790 M97 136V790 M109 136V790 M121 136V790 M133 136V790 M145 136V790"/></g><g class="accent"><path d="M9 50H201 M9 836H201"/></g></svg><div class="maison-pillar-mobile" aria-hidden="true"><svg class="maison-pillar-cap" viewBox="0 0 210 124" preserveAspectRatio="xMidYMid meet"><g class="outline"><path d="M10 50H200 M14 66H196 M20 82H190 M31 82Q105 58 179 82"/><path d="M36 50L59 25H151L174 50"/><path d="M30 97H180 M39 106H171 M34 115H176 M43 124H167"/></g><g class="accent"><path d="M9 50H201"/></g></svg><svg class="maison-pillar-shaft" viewBox="0 0 210 100" preserveAspectRatio="none"><g class="outline"><path d="M49 0V100 M161 0V100"/></g><g class="flute"><path d="M61 0V100 M73 0V100 M85 0V100 M97 0V100 M109 0V100 M121 0V100 M133 0V100 M145 0V100"/></g></svg><svg class="maison-pillar-base" viewBox="0 0 210 50" preserveAspectRatio="xMidYMid meet"><g class="outline"><path d="M38 0H172V11H38Z M25 11H185 M17 24H193"/></g><g class="accent"><path d="M9 36H201"/></g></svg></div></div>
   <div class="maison-definition-composition">
@@ -1061,7 +1102,190 @@ html{scroll-behavior:smooth!important}
     RETURN TO THE ENTRANCE <span class="dr-footer-return-motion-arrow" aria-hidden="true" style="display:inline-block!important; font-size:150%!important; line-height:0!important; vertical-align:middle!important; letter-spacing:0!important; animation:drFooterReturnLift 2.8s ease-in-out infinite!important;"><svg width="1em" height="1em" viewBox="0 0 24 24" style="display:inline-block!important; overflow:visible!important; vertical-align:middle!important; fill:none!important; stroke:currentColor!important; stroke-width:1.1!important; stroke-linecap:round!important; stroke-linejoin:round!important;" focusable="false" aria-hidden="true"><path d="M12 20V4 M6 10L12 4L18 10"/></svg></span>
   </button>
 
-</footer></main><script>(()=>{'use strict';const root=document.documentElement,threshold=document.getElementById('threshold');let scheduled=false;function update(){scheduled=false;const max=Math.max(1,threshold.getBoundingClientRect().bottom+window.scrollY-window.innerHeight),anticipation=Math.min(window.innerWidth<=760?75:110,max*0.45),p=Math.max(0,Math.min(1,(window.scrollY-anticipation)/Math.max(1,max-anticipation)));const opening=Math.pow(p,1.12);root.style.setProperty('--open',opening.toFixed(4));root.style.setProperty('--travel',opening.toFixed(4));root.style.setProperty('--led',Math.pow(Math.max(0,Math.min(1,(opening-0.74)/0.26)),1.25).toFixed(4));root.style.setProperty('--invitation',Math.max(0,Math.min(1,(0.65-p)/0.20)).toFixed(4));root.style.setProperty('--maison-title-reveal',Math.max(0,Math.min(1,(p-0.65)/0.15)).toFixed(4));root.style.setProperty('--scrollpercent',(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)).toFixed(4))}function tick(){if(!scheduled){scheduled=true;requestAnimationFrame(update)}}addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);addEventListener('pageshow',tick);addEventListener('load',tick);document.getElementById('enter').onclick=()=>scrollTo({top:threshold.getBoundingClientRect().top+scrollY+Math.max(0,threshold.offsetHeight-innerHeight),behavior:'smooth'});document.getElementById('again').onclick=()=>scrollTo({top:0,behavior:'smooth'});const video=document.querySelector('.residence-film'),toggle=document.getElementById('film-toggle');
+</footer></main><script id="dr-maison-mobile-entrance-controller">
+/* DOMINIC RYAN — mobile-only, native-scroll entrance. */
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  const threshold = document.getElementById('threshold');
+  const scene = threshold?.querySelector('.scene');
+  const invitation = scene?.querySelector('.entry-label');
+  const action = scene?.querySelector('.entry-action');
+  const doors = scene?.querySelector('.doors');
+  const entablature = scene?.querySelector('.entablature');
+  if (!threshold || !scene || !invitation || !action || !doors || !entablature) return;
+  const mobile = matchMedia('(max-width:760px), (hover:none) and (pointer:coarse) and (max-height:600px)');
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const y = () => Math.max(0, window.scrollY || 0);
+  let geometry = null, extra = 0, scheduled = false, guide = null;
+  const original = {
+    actionTab: action.getAttribute('tabindex'), actionAria: action.getAttribute('aria-label'),
+    actionHidden: action.getAttribute('aria-hidden'), doorsTab: doors.getAttribute('tabindex'),
+    doorsHidden: doors.getAttribute('aria-hidden')
+  };
+  const restoreAttr = (el, attr, value) => value === null ? el.removeAttribute(attr) : el.setAttribute(attr, value);
+  const setAttr = (el, name, value) => { if (el.getAttribute(name) !== value) el.setAttribute(name,value); };
+  const setClass = (el, name, state) => { if (el.classList.contains(name) !== state) el.classList.toggle(name,state); };
+
+  // Keep the original opening distance calculated against the largest browser
+  // viewport; stable small viewport height controls initial invitation clearance.
+  // Browser toolbar animations do not continually change door progress.
+  function calculateGeometry({thresholdTop,baseHeight,ratio,sceneHeight,sceneMargin,labelBottom}) {
+    const largeViewport = Math.max(sceneHeight, baseHeight / ratio);
+    const baseEnd = Math.max(1, Math.round(thresholdTop + baseHeight - largeViewport));
+    const baseLead = Math.min(75, Math.ceil(baseEnd * .45));
+    const span = Math.max(1, baseEnd - baseLead);
+    const sceneStart = Math.max(0, thresholdTop + sceneMargin);
+    const reveal = Math.min(sceneStart, Math.max(0, sceneStart + labelBottom - sceneHeight + 20));
+    const extension = Math.max(0, Math.ceil(reveal - baseLead));
+    return { lead:baseLead + extension, span, end:baseEnd + extension, extension };
+  }
+  function clearMobile() {
+    if (!geometry && !extra) return;
+    cancelGuide();
+    geometry = null;
+    extra = 0;
+    threshold.style.removeProperty('--dr-maison-extra');
+    scene.style.removeProperty('--dr-maison-cue-top');
+    scene.classList.remove('dr-maison-cue-hidden','dr-maison-entrance-complete','dr-maison-mobile-ready');
+    restoreAttr(action,'tabindex',original.actionTab);
+    restoreAttr(action,'aria-label',original.actionAria);
+    restoreAttr(action,'aria-hidden',original.actionHidden);
+    restoreAttr(doors,'tabindex',original.doorsTab);
+    restoreAttr(doors,'aria-hidden',original.doorsHidden);
+  }
+  function measure() {
+    if (!mobile.matches) {clearMobile();return;}
+    if (document.querySelector(".dr-contact-overlay.is-open")) return;
+    if (window.visualViewport && Math.abs(window.visualViewport.scale - 1) > .02) return;
+    const w = document.documentElement.clientWidth || window.innerWidth;
+    const thresholdTop = threshold.getBoundingClientRect().top + y();
+    const baseHeight = parseFloat(getComputedStyle(threshold).height) - extra;
+    const sceneHeight = scene.clientHeight;
+    if (!(baseHeight > 0 && sceneHeight > 0)) return;
+    const sceneMargin = Math.max(0, parseFloat(getComputedStyle(scene).marginTop) || 0);
+    const labelBottom = invitation.getBoundingClientRect().bottom - scene.getBoundingClientRect().top;
+    const ratio = matchMedia('(max-width:760px)').matches ? 1.14 : 1.19;
+    const next = calculateGeometry({thresholdTop,baseHeight,ratio,sceneHeight,sceneMargin,labelBottom});
+    if (guide && geometry && (Math.abs(geometry.width - w)>2 || Math.abs(geometry.sceneHeight-sceneHeight)>12)) cancelGuide();
+    const changed = !geometry || ["lead","span","end"].some(key=>Math.abs(geometry[key]-next[key])>.1);
+    geometry = {...next,width:w,sceneHeight};
+    if (extra !== next.extension) {
+      extra = next.extension;
+      threshold.style.setProperty('--dr-maison-extra', extra+'px');
+    }
+    const headerHeight = Math.min(entablature.offsetHeight, doors.offsetTop);
+    if (headerHeight > 0) scene.style.setProperty('--dr-maison-cue-top', Math.round((headerHeight+20)/2)+'px');
+    setClass(scene,'dr-maison-mobile-ready',true);
+    setAttr(action,'aria-label','Scroll or tap to enter The Maison');
+    progress();
+    if (changed) window.dispatchEvent(new Event("dr-maison-geometry"));
+  }
+  function scheduleMeasure() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => {scheduled=false;measure();});
+  }
+  function progress() {
+    if (!mobile.matches) return null;
+    if (!geometry) measure();
+    if (!geometry) return null;
+    const current = y();
+    const p = current >= geometry.end - .5 ? 1 : clamp((current - geometry.lead)/geometry.span);
+    const cueHidden = p >= .65;
+    setClass(scene,'dr-maison-cue-hidden',cueHidden);
+    setClass(scene,'dr-maison-entrance-complete',p === 1);
+    if (cueHidden) {setAttr(action,'tabindex','-1');setAttr(action,'aria-hidden','true');}
+    else {restoreAttr(action,'tabindex',original.actionTab);restoreAttr(action,'aria-hidden',original.actionHidden);}
+    if (p === 1) {setAttr(doors,'tabindex','-1');setAttr(doors,'aria-hidden','true');}
+    else {restoreAttr(doors,'tabindex',original.doorsTab);restoreAttr(doors,'aria-hidden',original.doorsHidden);}
+    return p;
+  }
+
+  // The tap is a real scroll, with the same progress as the visitor's swipe.
+  // Never alter global touch handling or block manual scrolling.
+  const ease = (t) => t*t*(3-2*t);
+  function instantScroll(top) {window.scrollTo(0,Math.max(0,top));}
+  function cancelGuide() {
+    if (!guide) return;
+    const active = guide;
+    guide = null;
+    if (active.frame !== null) cancelAnimationFrame(active.frame);
+    if (active.timer !== null) clearTimeout(active.timer);
+    if (root.style.getPropertyValue('scroll-behavior')==='auto' && root.style.getPropertyPriority('scroll-behavior')==='important') {
+      if (active.oldScroll) root.style.setProperty('scroll-behavior',active.oldScroll,active.oldPriority);
+      else root.style.removeProperty('scroll-behavior');
+    }
+  }
+  function animate(active, target, duration, done) {
+    const from = y();
+    let start = null;
+    const tick = (time) => {
+      if (guide !== active) return;
+      active.frame = null;
+      if (start === null) start = time;
+      const t = clamp((time-start)/duration);
+      const to = target();
+      // A relayout or a scroll already beyond the endpoint must not rewind.
+      instantScroll(from + (Math.max(from,to)-from)*ease(t));
+      if (t < 1) active.frame = requestAnimationFrame(tick);
+      else done();
+    };
+    active.frame = requestAnimationFrame(tick);
+  }
+  function enter() {
+    if (!mobile.matches) return false;
+    if (window.visualViewport && Math.abs(window.visualViewport.scale-1)>.02) return true;
+    measure();
+    if (!geometry || y() >= geometry.end - .5 || guide) return true;
+    const p = progress();
+    const active = {
+      frame:null,timer:null,
+      oldScroll:root.style.getPropertyValue('scroll-behavior'),
+      oldPriority:root.style.getPropertyPriority('scroll-behavior')
+    };
+    guide = active;
+    root.style.setProperty('scroll-behavior','auto','important');
+    const open = () => {
+      if (guide !== active) return;
+      active.timer = null;
+      const remaining = 1-(progress() || 0);
+      animate(active,()=>geometry.end,Math.max(600,1500*remaining),cancelGuide);
+    };
+    const pause = () => {
+      if (guide!==active) return;
+      active.timer = setTimeout(open,1100);
+    };
+    if (p > .001) open();  // a partially opened door never closes first
+    else if (y() < geometry.lead - 2) animate(active,()=>geometry.lead,700,pause);
+    else pause();  // invitation already framed, no redundant scroll
+    return true;
+  }
+
+  // Any actual navigation gesture gives control back immediately.
+  for (const event of ['touchstart','pointerdown','wheel']) addEventListener(event,cancelGuide,{passive:true,capture:true});
+  addEventListener('keydown',event=>{
+    if (['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' ','Escape','Tab'].includes(event.key)) cancelGuide();
+  },true);
+  document.addEventListener('focusin',event=>{if(guide&&!scene.contains(event.target))cancelGuide();});
+  addEventListener('pagehide',cancelGuide);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelGuide();});
+  addEventListener('orientationchange',()=>{cancelGuide();scheduleMeasure();},{passive:true});
+  addEventListener('resize',scheduleMeasure,{passive:true});
+  addEventListener('load',scheduleMeasure);
+  addEventListener('pageshow',scheduleMeasure);
+  window.visualViewport?.addEventListener('resize',scheduleMeasure,{passive:true});
+  if (mobile.addEventListener) mobile.addEventListener('change',scheduleMeasure);
+  else if (mobile.addListener) mobile.addListener(scheduleMeasure);
+  if (document.fonts) document.fonts.ready.then(scheduleMeasure);
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(scheduleMeasure);
+    for (const el of [scene,invitation,document.querySelector('.header'),document.querySelector('.maison-primary-nav')]) if (el) observer.observe(el);
+  }
+  window.drMaisonEntrance = {progress,enter,isMobile:()=>mobile.matches};
+  measure();
+})();
+</script><script>(()=>{'use strict';const root=document.documentElement,threshold=document.getElementById('threshold');let scheduled=false;function update(){scheduled=false;const max=Math.max(1,threshold.getBoundingClientRect().bottom+window.scrollY-window.innerHeight),anticipation=Math.min(window.innerWidth<=760?75:110,max*0.45),p=window.drMaisonEntrance?.progress()??Math.max(0,Math.min(1,(window.scrollY-anticipation)/Math.max(1,max-anticipation)));const opening=Math.pow(p,1.12);root.style.setProperty('--open',opening.toFixed(4));root.style.setProperty('--travel',opening.toFixed(4));root.style.setProperty('--led',Math.pow(Math.max(0,Math.min(1,(opening-0.74)/0.26)),1.25).toFixed(4));root.style.setProperty('--invitation',Math.max(0,Math.min(1,(0.65-p)/0.20)).toFixed(4));root.style.setProperty('--maison-title-reveal',Math.max(0,Math.min(1,(p-0.65)/0.15)).toFixed(4));root.style.setProperty('--scrollpercent',(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)).toFixed(4))}function tick(){if(!scheduled){scheduled=true;requestAnimationFrame(update)}}addEventListener('scroll',tick,{passive:true});addEventListener('dr-maison-geometry',tick);addEventListener('resize',tick);addEventListener('pageshow',tick);addEventListener('load',tick);document.getElementById('enter').onclick=()=>{if(window.drMaisonEntrance?.enter())return;scrollTo({top:threshold.getBoundingClientRect().top+scrollY+Math.max(0,threshold.offsetHeight-innerHeight),behavior:'smooth'});};document.getElementById('again').onclick=()=>scrollTo({top:0,behavior:'smooth'});const video=document.querySelector('.residence-film'),toggle=document.getElementById('film-toggle');
 /* Residence film — native muted autoplay, without delayed scroll gating. */
 let visitorPausedFilm=false;
 video.muted=true;video.defaultMuted=true;
@@ -1223,10 +1447,10 @@ if(
   updateButton();
   tryPlay();
 })();
-</script><button aria-label="Back to entrance" class="maison-back-to-top" id="maison-back-to-top" title="Back to entrance" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button><script>(()=>{'use strict';const back=document.getElementById('maison-back-to-top');if(!back)return;function update(){back.classList.toggle('is-visible',scrollY>500)}addEventListener('scroll',update,{passive:true});update();back.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));})();</script><script src="/dominic-ryan-contact-viewport.js?v=20261210" defer></script><script defer="" src="/dominic-ryan-contact-addon.js?v=20261217g"></script><script>
+</script><button aria-label="Back to entrance" class="maison-back-to-top" id="maison-back-to-top" title="Back to entrance" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button><script>(()=>{'use strict';const back=document.getElementById('maison-back-to-top');if(!back)return;function update(){back.classList.toggle('is-visible',scrollY>500)}addEventListener('scroll',update,{passive:true});update();back.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));})();</script><script src="/dominic-ryan-contact-viewport.js?v=20261219-contact" defer></script><script defer="" src="/dominic-ryan-contact-addon.js?v=20261219-contact"></script><script>
 /* Clicking or keyboard-activating the doors follows the same scroll-driven opening. */
 (()=>{const doors=document.querySelector('.doors');const threshold=document.getElementById('threshold');if(!doors||!threshold)return;
-const enter=()=>{const destination=threshold.getBoundingClientRect().top+window.scrollY+Math.max(0,threshold.offsetHeight-window.innerHeight);window.scrollTo({top:destination,behavior:'smooth'});};
+const enter=()=>{if(window.drMaisonEntrance?.enter())return;const destination=threshold.getBoundingClientRect().top+window.scrollY+Math.max(0,threshold.offsetHeight-window.innerHeight);window.scrollTo({top:destination,behavior:'smooth'});};
 doors.addEventListener('click',enter);
 doors.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();enter();}});
 })();
@@ -1304,6 +1528,7 @@ if(curtain){
 
   function update(){
     const mobile=matchMedia('(max-width:760px)').matches;
+    const mobileEntrance=window.drMaisonEntrance?.isMobile()===true;
     const viewport=window.innerHeight;
     const thresholdRect=threshold.getBoundingClientRect();
     const sceneRect=scene.getBoundingClientRect();
@@ -1313,23 +1538,26 @@ if(curtain){
     // Match the existing door/title scroll calculation exactly.
     const max=Math.max(1,thresholdRect.bottom+window.scrollY-viewport);
     const anticipation=Math.min(mobile?75:110,max*.45);
-    const progress=clamp((window.scrollY-anticipation)/Math.max(1,max-anticipation));
+    const progress=window.drMaisonEntrance?.progress()??clamp((window.scrollY-anticipation)/Math.max(1,max-anticipation));
 
     // Begin as the final title settles, without requiring an extra scroll.
     // No viewport-height or fixed-pixel progress gate can prevent the prompt.
-    const revealReached=progress>=.76;
+    const revealReached=progress>=(mobileEntrance?1:.76);
 
     // Position the complete invitation within the actual rendered floor, not
     // relative to Safari/Brave/Instagram browser chrome or a vh bottom offset.
     // getBoundingClientRect includes the floor's perspective transform.
     const floorRect=floor.getBoundingClientRect();
-    const visibleBottom=Math.min(sceneRect.bottom,window.visualViewport?.height??viewport);
-    const floorTop=Math.max(floorRect.top,sceneRect.top,0);
+    const viewportTop=mobileEntrance?(window.visualViewport?.offsetTop??0):0;
+    const visibleBottom=Math.min(sceneRect.bottom,viewportTop+(window.visualViewport?.height??viewport));
+    const floorTop=Math.max(floorRect.top,sceneRect.top,viewportTop);
     const floorBottom=Math.min(floorRect.bottom,visibleBottom);
     const available=Math.max(0,floorBottom-floorTop);
     const invitationHeight=button.offsetHeight;
-    const floorVisible=available>=invitationHeight+8;
-    const centeredTop=floorTop+(available-invitationHeight)/2;
+    const compactFloor=mobileEntrance&&scene.clientHeight<560;
+    const floorVisible=available>=(compactFloor?Math.min(invitationHeight+8,18):invitationHeight+8);
+    const idealTop=floorTop+(available-invitationHeight)/2;
+    const centeredTop=compactFloor?Math.max(Math.max(sceneRect.top,viewportTop),Math.min(idealTop,visibleBottom-invitationHeight)):idealTop;
     button.style.setProperty('--explore-floor-top',`${(centeredTop-sceneRect.top).toFixed(2)}px`);
 
     // Hold the prompt until the actual introduction is entering the screen.
@@ -1364,6 +1592,7 @@ if(curtain){
   });
 });
   window.addEventListener('scroll',update,{passive:true});
+  window.addEventListener('dr-maison-geometry',update);
   window.addEventListener('resize',update);
   window.visualViewport?.addEventListener('resize',update);
   window.addEventListener('pageshow',update);
@@ -1529,7 +1758,7 @@ if(curtain){
   let lift=0, queued=false, initialInset=null;
   function update(){
     queued=false;
-    if(!desktop.matches){lift=0;initialInset=null;scene.style.removeProperty('--dr-stationary-invitation-lift');return;}
+    if(!desktop.matches||window.drMaisonEntrance?.isMobile()){lift=0;initialInset=null;scene.style.removeProperty('--dr-stationary-invitation-lift');return;}
     const rect=scene.getBoundingClientRect();
     if(window.scrollY<=1)initialInset=rect.top;
     else if(initialInset===null)initialInset=threshold.getBoundingClientRect().top+window.scrollY;
