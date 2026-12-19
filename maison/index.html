@@ -1103,6 +1103,7 @@ html{scroll-behavior:smooth!important}
   </button>
 
 </footer></main><script id="dr-maison-mobile-entrance-controller">
+
 /* DOMINIC RYAN — mobile-only, native-scroll entrance. */
 (() => {
   'use strict';
@@ -1117,7 +1118,7 @@ html{scroll-behavior:smooth!important}
   const mobile = matchMedia('(max-width:760px), (hover:none) and (pointer:coarse) and (max-height:600px)');
   const clamp = (x) => Math.max(0, Math.min(1, x));
   const y = () => Math.max(0, window.scrollY || 0);
-  let geometry = null, extra = 0, scheduled = false, guide = null;
+  let geometry = null, extra = 0, scheduled = false, guide = null, pending = null;
   const original = {
     actionTab: action.getAttribute('tabindex'), actionAria: action.getAttribute('aria-label'),
     actionHidden: action.getAttribute('aria-hidden'), doorsTab: doors.getAttribute('tabindex'),
@@ -1141,8 +1142,8 @@ html{scroll-behavior:smooth!important}
     return { lead:baseLead + extension, span, end:baseEnd + extension, extension };
   }
   function clearMobile() {
-    if (!geometry && !extra) return;
     cancelGuide();
+    if (!geometry && !extra) return;
     geometry = null;
     extra = 0;
     threshold.style.removeProperty('--dr-maison-extra');
@@ -1157,7 +1158,6 @@ html{scroll-behavior:smooth!important}
   function measure() {
     if (!mobile.matches) {clearMobile();return;}
     if (document.querySelector(".dr-contact-overlay.is-open")) return;
-    if (window.visualViewport && Math.abs(window.visualViewport.scale - 1) > .02) return;
     const w = document.documentElement.clientWidth || window.innerWidth;
     const thresholdTop = threshold.getBoundingClientRect().top + y();
     const baseHeight = parseFloat(getComputedStyle(threshold).height) - extra;
@@ -1208,8 +1208,13 @@ html{scroll-behavior:smooth!important}
   // The tap is a real scroll, with the same progress as the visitor's swipe.
   // Never alter global touch handling or block manual scrolling.
   const ease = (t) => t*t*(3-2*t);
-  function instantScroll(top) {window.scrollTo(0,Math.max(0,top));}
+  function instantScroll(top) {
+    top = Math.max(0,top);
+    try {window.scrollTo({top,left:0,behavior:'instant'});}
+    catch (_) {window.scrollTo(0,top);}
+  }
   function cancelGuide() {
+    if (pending !== null) {cancelAnimationFrame(pending);pending=null;}
     if (!guide) return;
     const active = guide;
     guide = null;
@@ -1222,7 +1227,7 @@ html{scroll-behavior:smooth!important}
   }
   function animate(active, target, duration, done) {
     const from = y();
-    let start = null;
+    let start = null, previous = y(), unchanged = 0, settle = 0;
     const tick = (time) => {
       if (guide !== active) return;
       active.frame = null;
@@ -1230,38 +1235,69 @@ html{scroll-behavior:smooth!important}
       const t = clamp((time-start)/duration);
       const to = target();
       // A relayout or a scroll already beyond the endpoint must not rewind.
-      instantScroll(from + (Math.max(from,to)-from)*ease(t));
-      if (t < 1) active.frame = requestAnimationFrame(tick);
+      const requested = from + (Math.max(from,to)-from)*ease(t);
+      if (Math.abs(y()-previous)<.5 && requested-y()>(t===1?.5:3)) unchanged++;
+      else unchanged=0;
+      previous=y();
+      instantScroll(requested);
+      // If the browser ignores window scrolling, retry through the actual
+      // scrolling element, while the same temporary instant-scroll CSS applies.
+      if (unchanged>=3 && Math.abs(y()-requested)>(t===1?.5:3) && document.scrollingElement) {
+        document.scrollingElement.scrollTop=requested;
+      }
+      if (t < 1 || (y()<to-.5 && settle++<18)) active.frame = requestAnimationFrame(tick);
       else done();
     };
     active.frame = requestAnimationFrame(tick);
   }
   function enter() {
     if (!mobile.matches) return false;
-    if (window.visualViewport && Math.abs(window.visualViewport.scale-1)>.02) return true;
-    measure();
-    if (!geometry || y() >= geometry.end - .5 || guide) return true;
-    const p = progress();
-    const active = {
-      frame:null,timer:null,
-      oldScroll:root.style.getPropertyValue('scroll-behavior'),
-      oldPriority:root.style.getPropertyPriority('scroll-behavior')
+    if (guide || pending !== null) return true;
+    if (document.querySelector(".dr-contact-overlay.is-open")) return true;
+    // Let touch release, native focus, and the compatibility click finish
+    // before taking the first scroll measurement. All activation paths coalesce.
+    let attempts=0;
+    const begin=()=>{
+      pending=null;
+      if (!mobile.matches || document.hidden || document.querySelector(".dr-contact-overlay.is-open")) return;
+      measure();
+      if (!geometry) {
+        if (++attempts<12) pending=requestAnimationFrame(begin);
+        return;
+      }
+      if (y() >= geometry.end - .5) return;
+      const p = progress();
+      const active = {
+        frame:null,timer:null,
+        oldScroll:root.style.getPropertyValue('scroll-behavior'),
+        oldPriority:root.style.getPropertyPriority('scroll-behavior')
+      };
+      guide = active;
+      root.style.setProperty('scroll-behavior','auto','important');
+      const open = () => {
+        if (guide !== active) return;
+        active.timer = null;
+        const remaining = 1-(progress() || 0);
+        animate(active,()=>geometry.end,Math.max(600,1500*remaining),cancelGuide);
+      };
+      let reframeAttempts=0;
+      const pause = () => {
+        if (guide!==active) return;
+        active.timer = setTimeout(()=>{
+          if (guide!==active) return;
+          // Chrome may move while we are holding the invitation. Reframe it
+          // before opening rather than silently skipping the reveal.
+          if (y()<geometry.lead-2) {
+            if (reframeAttempts++<2) animate(active,()=>geometry.lead,300,pause);
+            else cancelGuide(); // never open without showing the invitation
+          } else open();
+        },1100);
+      };
+      if (p > .001) open();
+      else if (y() < geometry.lead - 2) animate(active,()=>geometry.lead,700,pause);
+      else pause();
     };
-    guide = active;
-    root.style.setProperty('scroll-behavior','auto','important');
-    const open = () => {
-      if (guide !== active) return;
-      active.timer = null;
-      const remaining = 1-(progress() || 0);
-      animate(active,()=>geometry.end,Math.max(600,1500*remaining),cancelGuide);
-    };
-    const pause = () => {
-      if (guide!==active) return;
-      active.timer = setTimeout(open,1100);
-    };
-    if (p > .001) open();  // a partially opened door never closes first
-    else if (y() < geometry.lead - 2) animate(active,()=>geometry.lead,700,pause);
-    else pause();  // invitation already framed, no redundant scroll
+    pending=requestAnimationFrame(begin);
     return true;
   }
 
@@ -1269,42 +1305,67 @@ html{scroll-behavior:smooth!important}
   // door panels, invitation and surrounding stonework) enters the same guided
   // sequence. No touch events are prevented; swipes and pinch-zoom stay native.
   function entranceTarget(target) {
-    if (!target || typeof target.closest !== 'function') return false;
+    if (!target || typeof target.closest !== 'function' || !scene.contains(target)) return false;
     if (target.closest('#enter, .doors')) return true;
     return !target.closest('a, button, input, textarea, select, [role="button"], [contenteditable]');
   }
-  let touch = null;
-  scene.addEventListener('touchstart',event=>{
-    touch = null;
-    if (!mobile.matches || event.touches.length!==1 || !entranceTarget(event.target)) return;
-    const t=event.touches[0];
-    touch={id:t.identifier,x:t.clientX,y:t.clientY,scroll:y(),time:event.timeStamp};
-  },{passive:true});
-  function moved(t) {return Math.hypot(t.clientX-touch.x,t.clientY-touch.y)>10 || Math.abs(y()-touch.scroll)>8;}
-  scene.addEventListener('touchmove',event=>{
-    if (!touch) return;
-    if (event.touches.length!==1 || event.touches[0].identifier!==touch.id || moved(event.touches[0])) touch=null;
-  },{passive:true});
-  scene.addEventListener('touchcancel',()=>{touch=null;},{passive:true});
-  scene.addEventListener('touchend',event=>{
-    if (!touch) return;
-    const t=Array.from(event.changedTouches).find(t=>t.identifier===touch.id);
-    const deliberate=t && event.touches.length===0 && !moved(t) && event.timeStamp-touch.time<=800;
+  let touch = null, pointer = null;
+  const moved = (start,t) => Math.hypot(t.clientX-start.x,t.clientY-start.y)>14;
+  const seed=(t,event)=>({x:t.clientX,y:t.clientY,scroll:y(),time:event.timeStamp});
+  const deliberate=(start,t,event)=>!moved(start,t) && Math.abs(y()-start.scroll)<=14 && event.timeStamp-start.time<=800;
+  // Capture on the document so descendant event handlers and a changing
+  // sticky scene cannot swallow the release. Do not cancel native touch.
+  document.addEventListener('touchstart',event=>{
     touch=null;
-    if (deliberate) enter();
-  },{passive:true});
+    if (!mobile.matches || event.touches.length!==1 || !entranceTarget(event.target)) {cancelGuide();return;}
+    const t=event.touches[0];
+    touch={id:t.identifier,...seed(t,event)};
+  },{passive:true,capture:true});
+  document.addEventListener('touchmove',event=>{
+    if (touch && event.touches.length===1 && event.touches[0].identifier===touch.id && !moved(touch,event.touches[0])) return;
+    touch=null;pointer=null;cancelGuide();
+  },{passive:true,capture:true});
+  document.addEventListener('touchcancel',()=>{touch=null;pointer=null;cancelGuide();},{passive:true,capture:true});
+  document.addEventListener('touchend',event=>{
+    if (!touch) return;
+    const start=touch;touch=null;
+    const t=Array.from(event.changedTouches).find(t=>t.identifier===start.id);
+    if (t && event.touches.length===0 && deliberate(start,t,event)) enter();
+  },{passive:true,capture:true});
+  // Pointer events cover engines/devices where a touch release is not
+  // dispatched. Mouse/keyboard click remains the final independent path.
+  document.addEventListener('pointerdown',event=>{
+    pointer=null;
+    if (!mobile.matches || !entranceTarget(event.target)) {cancelGuide();return;}
+    if (event.pointerType==='touch' || event.pointerType==='pen') {
+      if (event.isPrimary===false) {touch=null;cancelGuide();return;}
+      pointer={id:event.pointerId,...seed(event,event)};
+    }
+  },{passive:true,capture:true});
+  document.addEventListener('pointermove',event=>{
+    if (pointer && pointer.id===event.pointerId && moved(pointer,event)) {
+      pointer=null;touch=null;cancelGuide();
+    }
+  },{passive:true,capture:true});
+  document.addEventListener('pointercancel',event=>{
+    if (pointer && pointer.id===event.pointerId) {pointer=null;touch=null;cancelGuide();}
+  },{passive:true,capture:true});
+  document.addEventListener('pointerup',event=>{
+    if (!pointer || pointer.id!==event.pointerId) return;
+    const start=pointer;pointer=null;
+    if (deliberate(start,event,event)) enter();
+  },{passive:true,capture:true});
   scene.addEventListener('click',event=>{
-    // The original door and button handlers remain in place; enter() is
-    // idempotent while a guide is active. This also covers mouse activation.
     if (mobile.matches && entranceTarget(event.target)) enter();
   });
 
-  // Any actual navigation gesture gives control back immediately.
-  for (const event of ['touchstart','pointerdown','wheel']) addEventListener(event,cancelGuide,{passive:true,capture:true});
+  // Only actual navigation interrupts the entrance. A compatibility
+  // pointerdown/click from the same tap must not cancel its own animation.
+  addEventListener('wheel',cancelGuide,{passive:true,capture:true});
   addEventListener('keydown',event=>{
     if (['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' ','Escape','Tab'].includes(event.key)) cancelGuide();
   },true);
-  document.addEventListener('focusin',event=>{if(guide&&!scene.contains(event.target))cancelGuide();});
+  document.addEventListener('focusin',event=>{if((guide||pending!==null)&&!scene.contains(event.target))cancelGuide();});
   addEventListener('pagehide',cancelGuide);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelGuide();});
   addEventListener('orientationchange',()=>{cancelGuide();scheduleMeasure();},{passive:true});
