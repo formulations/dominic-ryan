@@ -116,3 +116,16 @@ html body .collection-navigation {
   margin-left: auto;
   margin-right: auto;
 }
+
+/* Editorial pages only. Keep the navigation's normal-flow position invariant:
+   +8px above the masthead, -8px after the masthead. No change to its height,
+   horizontal padding, navigation controls, architecture or envelope logic.
+   Legal pages and desktop retain their existing layout. */
+@media (max-width:760px) {
+  html body.dr-editorial-layout .header {
+    padding-top:33px;
+  }
+  html body.dr-editorial-layout .collection-navigation {
+    margin-top:37px;
+  }
+}
