@@ -15,13 +15,13 @@
 .dr-private-banner:focus-visible {outline:2px solid #766f67;outline-offset:-2px;}
 @media(max-width:1050px){.dr-private-banner-inner{height:25px}.dr-private-banner-badge{height:23px}}
 @media(max-width:760px){
- .dr-private-banner-inner{height:24px;gap:7px;padding-inline:max(5px,env(safe-area-inset-left)) max(5px,env(safe-area-inset-right));}
+ .dr-private-banner-inner{height:22px;gap:7px;padding-block:0;padding-inline:max(5px,env(safe-area-inset-left)) max(5px,env(safe-area-inset-right));}
  .dr-private-banner-copy{font-size:10px;line-height:1.2;white-space:nowrap;}
  .dr-private-banner-copy>span{display:inline;}
  .dr-private-banner-available{display:none!important;}
  .dr-private-banner-mobile-space{display:inline!important;}
  .dr-private-banner-dash{display:none!important;}
- .dr-private-banner-badge{height:22px;gap:4px;padding-inline:5px;}
+ .dr-private-banner-badge{height:21px;gap:4px;padding-block:0;padding-inline:5px;}
  .dr-private-banner-badge svg{width:14px;height:16px;}
  .dr-private-banner-badge-open{font-size:7px;}
  .dr-private-banner-badge-messages{font-size:10px;}
@@ -36,4 +36,16 @@ html.dr-home-intro-pending .dr-private-banner,html.dr-envelope-pending .dr-priva
 /* Personal Message only: use existing header-to-navigation negative space.
    Relative positioning preserves the header's layout box and nav/arch geometry. */
 html body .site-shell > .header { top:10px; }
-@media(max-width:760px){html body .site-shell > .header { top:8px; }}
+@media(max-width:760px){
+  /* Restore the canonical masthead alignment with Maison and Collection.
+     The fixed banner remains outside normal flow; nav and envelope stay put. */
+  html body .site-shell > .header { top:0; }
+
+  /* Refine only the revealed original letter. Never touch the introductory
+     envelope, the paper width, the arch crown or the reveal animation. */
+  html:not(.dr-home-intro-pending):not(.dr-envelope-pending) body:not(.dr-envelope-active):not(:has(#dr-envelope-experience)):not(:has(#dr-envelope-inline)) .site-shell .hero-composition > .paper {
+    padding-top:clamp(30px,8.5vw,36px);
+  }
+  html:not(.dr-home-intro-pending):not(.dr-envelope-pending) body:not(.dr-envelope-active):not(:has(#dr-envelope-experience)):not(:has(#dr-envelope-inline)) .site-shell .paper .message-label { margin-bottom:22px; }
+  html:not(.dr-home-intro-pending):not(.dr-envelope-pending) body:not(.dr-envelope-active):not(:has(#dr-envelope-experience)):not(:has(#dr-envelope-inline)) .site-shell .paper h1 { margin-bottom:20px; }
+}
