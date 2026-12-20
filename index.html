@@ -2783,7 +2783,7 @@ class="final-typewriter-ornament"
   class="sound-toggle"
   id="sound-toggle"
   type="button"
-  aria-label="Mute music"
+  aria-label="Turn music on"
 >
   <span class="sound-toggle-content" aria-hidden="true">
     <svg class="sound-note" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
@@ -2791,7 +2791,7 @@ class="final-typewriter-ornament"
       <ellipse cx="7.2" cy="17.5" rx="3.2" ry="2.1" transform="rotate(-18 7.2 17.5)" fill="currentColor"/>
       <ellipse cx="16.2" cy="14.9" rx="3.2" ry="2.1" transform="rotate(-18 16.2 14.9)" fill="currentColor"/>
     </svg>
-    <span class="sound-action" id="sound-action">ON</span>
+    <span class="sound-action" id="sound-action">OFF</span>
   </span>
 </button>
 
@@ -3019,7 +3019,7 @@ function updateSoundLabel() {
     !audio.ended &&
     !audio.muted;
 
-  soundAction.textContent = audible ? "OFF" : "ON";
+  soundAction.textContent = audible ? "ON" : "OFF";
 
   const action = audible
     ? "Turn music off"
