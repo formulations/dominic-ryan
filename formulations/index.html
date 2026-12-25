@@ -321,7 +321,9 @@
   
 @media (min-width: 769px) { .dr-scroll-progress { width: 6px; background: #a28d77; } }
 </style>
-<link rel="stylesheet" href="/shared-header.css?v=20261219-editorial-spacing">
+<link rel="stylesheet" href="/shared-header.css?v=20261225-first-paint">
+<link rel="stylesheet" href="/dr-private-banner.css?v=9">
+<link rel="preload" href="/dr-private-banner.js?v=6" as="script">
 <style id="dr-private-exhibition-v5">
 .formulations-main{--move:0px;}
 .formulations-main{overflow:hidden;max-width:1500px;margin:auto;background:radial-gradient(ellipse at 50% 0,#f7f1e7,#d3c3b0 85%)}
@@ -664,6 +666,12 @@
 <body id="top" class="dr-editorial-layout">
   <div class="dr-scroll-progress" aria-hidden="true"></div>
   <div class="background-dr" aria-hidden="true"><img src="/dr-reveals-removebg-preview.png" alt=""></div>
+<a class="dr-private-banner" hidden href="/message/" aria-label="An Interactive Experience via Apple Messages — Open in Messages">
+      <span class="dr-private-banner-inner">
+        <span class="dr-private-banner-copy">An Interactive Experience via Apple Messages</span>
+        <span class="dr-private-banner-badge" aria-hidden="true"><svg width="16" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M17.05 12.54c.03 3.15 2.76 4.2 2.79 4.21-.02.07-.44 1.5-1.45 2.97-.87 1.27-1.78 2.54-3.2 2.57-1.4.03-1.85-.83-3.45-.83-1.59 0-2.09.8-3.42.86-1.37.05-2.42-1.38-3.3-2.65C3.22 17.08 1.84 12.2 3.7 9c.92-1.59 2.56-2.6 4.34-2.63 1.35-.03 2.63.91 3.45.91.82 0 2.36-1.13 3.98-.97.68.03 2.58.27 3.8 2.05-.1.06-2.27 1.32-2.24 4.18zM14.42 4.6c.73-.88 1.22-2.1 1.09-3.32-1.05.04-2.32.7-3.08 1.58-.68.78-1.28 2.03-1.12 3.23 1.17.09 2.38-.6 3.11-1.49z"/></svg><span class="dr-private-banner-badge-label"><span class="dr-private-banner-badge-open">Open in</span><span class="dr-private-banner-badge-messages">Messages</span></span></span>
+      </span>
+    </a>
   <div class="site-shell">
     <header class="header">
       <div class="brand">
@@ -674,8 +682,19 @@
 
         </div>
       </div>
-      <div class="location">Austin, Texas</div>
-    </header><script src="/shared-header.js"></script>
+      <div class="dr-contact-header">
+        <button type="button" class="dr-contact-trigger" aria-label="Get in touch" data-dr-contact-open aria-haspopup="dialog">
+          <span class="dr-contact-mail" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true">
+        <rect x="2.5" y="5" width="19" height="14" rx="1"/>
+        <path d="m3 6 9 7 9-7"/>
+      </svg></span>
+        </button>
+        <div class="location">Austin, Texas</div>
+      </div>
+    </header><script src="/shared-header.js?v=20261225-first-paint"></script><script src="/dr-private-banner.js?v=6"></script>
     
 <nav class="collection-navigation" aria-label="Primary page navigation">
   <a href="/">A PERSONAL MESSAGE</a>
@@ -817,7 +836,7 @@
   <button class="dr-back-to-top" id="dr-back-to-top" type="button" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"></path><path d="M5 12L12 5L19 12"></path></svg></button>
   <script src="https://widgets.sociablekit.com/instagram-story-highlights/widget.js" defer></script>
   <script src="https://elfsightcdn.com/platform.js" async></script>
-  <script src="/dominic-ryan-contact-viewport.js?v=20261219-contact" defer></script><script src="/dominic-ryan-contact-home-collection.js?v=20261219-contact" defer></script>
+  <script src="/dominic-ryan-contact-viewport.js?v=20261219-contact" defer></script><script src="/dominic-ryan-contact-home-collection.js?v=20261225-first-paint" defer></script>
   <script src="/dominic-ryan-stories.js" defer></script>
   <script>
     (()=>{'use strict';const backToTop=document.getElementById('dr-back-to-top');const footerReturn=document.getElementById('dr-footer-return');const scrollUp=()=>window.scrollTo({top:0,behavior:'smooth'});if(footerReturn)footerReturn.addEventListener('click',scrollUp);if(!backToTop)return;let ticking=false;function update(){ticking=false;backToTop.classList.toggle('is-visible',window.scrollY>500)}function request(){if(ticking)return;ticking=true;requestAnimationFrame(update)}addEventListener('scroll',request,{passive:true});addEventListener('resize',request);backToTop.addEventListener('click',scrollUp);update()})();

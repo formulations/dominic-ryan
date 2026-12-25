@@ -1,4 +1,4 @@
-/* Personal Message only. Overlay remains out of flow and clears the original header. */
+/* Shared editorial pages. Overlay remains out of flow and clears each original header. */
 .dr-private-banner[hidden]{display:none!important;}
 .dr-private-banner {--dr-private-banner-css:ready;position:fixed;inset:0 0 auto;transform:translateY(var(--dr-private-banner-offset,0px));z-index:75;display:block;box-sizing:border-box;width:100%;background:rgba(157,137,116,.065);color:#766f67;text-decoration:none;opacity:0;visibility:hidden;pointer-events:none;transition:none;-webkit-tap-highlight-color:rgba(157,136,115,.14);}
 .dr-private-banner.is-ready {opacity:var(--dr-private-banner-opacity,1);visibility:visible;pointer-events:auto;transition:none;}
@@ -33,13 +33,15 @@ html.dr-home-intro-pending .dr-private-banner,html.dr-envelope-pending .dr-priva
 @keyframes drPrivateBannerReveal { from {opacity:0} to {opacity:1} }
 .dr-private-banner.is-revealing {animation:drPrivateBannerReveal .35s ease both;}
 
-/* Personal Message only: use existing header-to-navigation negative space.
+/* Editorial pages: use existing header-to-navigation negative space.
    Relative positioning preserves the header's layout box and nav/arch geometry. */
-html body .site-shell > .header { top:10px; }
+html body.dr-editorial-layout > .header,
+html body.dr-editorial-layout .site-shell > .header { top:10px; }
 @media(max-width:760px){
   /* Restore the canonical masthead alignment with Maison and Collection.
      The fixed banner remains outside normal flow; nav and envelope stay put. */
-  html body .site-shell > .header { top:0; }
+  html body.dr-editorial-layout > .header,
+  html body.dr-editorial-layout .site-shell > .header { top:0; }
 
   /* Refine only the revealed original letter. Never touch the introductory
      envelope, the paper width, the arch crown or the reveal animation. */

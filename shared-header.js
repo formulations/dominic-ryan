@@ -29,6 +29,25 @@
     }
     tagline.style.fontSize = Math.max(1, low - .25) + 'px';
   };
+  // The static contact control paints immediately. Queue only a real early
+  // click until the original contact module has finished mounting its dialog.
+  const contactTrigger=document.querySelector('.header .dr-contact-trigger[data-dr-contact-open]');
+  if(contactTrigger){
+    contactTrigger.addEventListener('click',event=>{
+      const blocked=document.documentElement.classList.contains('dr-envelope-pending')||
+        document.body.classList.contains('dr-envelope-active')||
+        !!document.getElementById('dr-envelope-experience');
+      if(blocked){
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
+      if(contactTrigger.dataset.drContactReady!=='true'){
+        event.preventDefault();
+        contactTrigger.dataset.drContactPending='true';
+      }
+    },true);
+  }
   // Parser-blocking script follows the header for first-paint sizing.
   fit();
   let scheduled = false;

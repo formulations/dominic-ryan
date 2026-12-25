@@ -129,3 +129,135 @@ html body .collection-navigation {
     margin-top:37px;
   }
 }
+
+/* First-paint contact envelope: identical approved button rules, available
+   before the deferred form script creates its dialog. */
+.dr-contact-trigger {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  min-width: 44px;
+  min-height: 44px;
+
+  padding: 0;
+  gap: 0;
+
+  overflow: hidden;
+  isolation: isolate;
+
+  background: #9d8873;
+
+  border: 1px solid rgba(255,255,255,.32);
+  border-radius: 8px;
+
+  color: #fbf8f2;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 2px 7px rgba(70,57,47,.07);
+
+  transition:
+    background-color .7s ease,
+    border-color .7s ease,
+    box-shadow .8s ease;
+}
+
+.dr-contact-trigger::before {
+  content: "";
+
+  position: absolute;
+  inset: -35%;
+
+  z-index: -1;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 35% 40%,
+      rgba(255,255,255,.30) 0%,
+      rgba(255,255,255,.13) 35%,
+      transparent 72%
+    );
+
+  filter: blur(17px);
+  opacity: 0;
+
+  transition:
+    opacity .75s
+    cubic-bezier(.22,.61,.36,1);
+}
+
+.dr-contact-trigger::after {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  right: 0;
+
+  width: 9px;
+  height: 9px;
+
+  background:
+    linear-gradient(
+      225deg,
+      rgba(251,248,242,.42) 0%,
+      rgba(251,248,242,.12) 48%,
+      transparent 50%
+    );
+
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .dr-contact-trigger:hover {
+    background: #aa9583;
+
+    border-color:
+      rgba(255,255,255,.48);
+
+    box-shadow:
+      0 0 17px rgba(157,136,117,.19),
+      0 3px 12px rgba(70,57,47,.07);
+  }
+
+  .dr-contact-trigger:hover::before {
+    opacity: 1;
+  }
+
+}
+
+.dr-contact-trigger:active {
+  background: #8b7766;
+
+  box-shadow:
+    0 0 12px rgba(157,136,117,.16);
+}
+
+.dr-contact-mail {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 20px;
+  height: 20px;
+
+  flex: none;
+}
+
+.dr-contact-mail svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.dr-contact-trigger:focus-visible { outline:2px solid #9d8873; outline-offset:3px; }
+@media(max-width:760px){.header .dr-contact-header{justify-content:flex-end;}}

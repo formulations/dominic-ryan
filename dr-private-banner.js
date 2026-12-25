@@ -1,11 +1,29 @@
-/* Personal Message only. Preserve original geometry and never cover the header. */
+/* Editorial pages. Preserve original geometry and never cover the header. */
 (() => {
   'use strict';
   const banner=document.querySelector('.dr-private-banner');
   if(!banner||getComputedStyle(banner).getPropertyValue('--dr-private-banner-css').trim()!=='ready')return;
   const root=document.documentElement;
-  const header=document.querySelector('.site-shell > .header');
-  let queued=false,observedOverlay=null,wasBlocked=true;
+  const header=document.querySelector('body.dr-editorial-layout > .header, body.dr-editorial-layout .site-shell > .header');
+  const editorialPaths=['/','/maison/','/formulations/'];
+  const normalizePath=path=>path.replace(/\/index(?:3)?\.html$/i,'/').replace(/\/?$/,'/');
+  // Read the existing outgoing handoff before the deferred transitions script
+  // consumes it; fall back to a same-site editorial referrer or history restore.
+  function isEditorialArrival(){
+    const current=normalizePath(location.pathname);
+    try{
+      const destination=sessionStorage.getItem('drTransitionDestination');
+      const timestamp=Number(sessionStorage.getItem('drTransitionTimestamp'));
+      const age=Date.now()-timestamp;
+      if(destination&&normalizePath(destination)===current&&age>=0&&age<10000)return true;
+    }catch(_){}
+    try{
+      const referrer=new URL(document.referrer);
+      if(referrer.origin===location.origin&&editorialPaths.includes(normalizePath(referrer.pathname))&&normalizePath(referrer.pathname)!==current)return true;
+    }catch(_){}
+    return performance.getEntriesByType('navigation')[0]?.type==='back_forward';
+  }
+  let queued=false,observedOverlay=null,wasBlocked=!isEditorialArrival();
   const overlayObserver=new MutationObserver(queue);
   banner.hidden=false;
   function paint(){

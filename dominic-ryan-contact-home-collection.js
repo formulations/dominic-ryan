@@ -1982,7 +1982,9 @@
   const location =
     document.querySelector(".header .location");
 
-  if (header && location) {
+  // The editorial pages now provide the exact original control in HTML.
+  // Retain this legacy creation path for any older page without that markup.
+  if (header && location && !header.querySelector(".dr-contact-trigger")) {
 
     const headerGroup =
       document.createElement("div");
@@ -3906,5 +3908,17 @@
     fragmentObserver.observe(document.documentElement, {attributes:true, attributeFilter:['class']});
   } else {
     openContactFragment();
+  }
+
+  // First-paint envelope handoff. Existing click/form logic remains unchanged.
+  const firstPaintTrigger=header?.querySelector('.dr-contact-trigger[data-dr-contact-open]');
+  if(firstPaintTrigger){
+    firstPaintTrigger.dataset.drContactReady='true';
+    const pending=firstPaintTrigger.dataset.drContactPending==='true';
+    delete firstPaintTrigger.dataset.drContactPending;
+    if(pending&&!document.documentElement.classList.contains('dr-envelope-pending')&&
+       !document.body.classList.contains('dr-envelope-active')&&!document.getElementById('dr-envelope-experience')){
+      openContact();
+    }
   }
 })();
